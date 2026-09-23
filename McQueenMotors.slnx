@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="McQueenMotors.API/McQueenMotors.API.csproj" Id="ca7c3ce0-d160-4cb6-81c9-3670063b1a06" />
   <Project Path="McQueenMotors.Application/McQueenMotors.Application.csproj" />
   <Project Path="McQueenMotors.Domain/McQueenMotors.Domain.csproj" />
+  <Project Path="McQueenMotors.Infrastructure/McQueenMotors.Infrastructure.csproj" />
 </Solution>
