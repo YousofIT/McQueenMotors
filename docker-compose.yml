@@ -1,0 +1,28 @@
+services:
+
+  mcqueen-api:
+    build:
+      context: .
+      dockerfile: McQueenMotors.API/Dockerfile
+    container_name: mcqueen-api
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=mcqueen-db,1433;Database=McQueenMotorsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+    depends_on:
+      - mcqueen-db
+
+  mcqueen-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mcqueen-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - "1434:1433"
+    volumes:
+      - mcqueen-sql-data:/var/opt/mssql
+
+volumes:
+  mcqueen-sql-data:
