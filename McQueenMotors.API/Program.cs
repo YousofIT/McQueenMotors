@@ -13,7 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -141,15 +141,14 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 
 var app = builder.Build();
 
-// Seed Identity roles and initial admin
+// Seed Identity roles og initial admin
 using (var scope = app.Services.CreateScope())
 {
     await IdentitySeeder.SeedAsync(
         scope.ServiceProvider,
         builder.Configuration);
 }
-
-// Configure the HTTP request pipeline.
+//   HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

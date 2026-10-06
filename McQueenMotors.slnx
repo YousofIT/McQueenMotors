@@ -7,6 +7,7 @@
   <Project Path="McQueenMotors.API/McQueenMotors.API.csproj" Id="ca7c3ce0-d160-4cb6-81c9-3670063b1a06" />
   <Project Path="McQueenMotors.Application.Tests/McQueenMotors.Application.Tests.csproj" Id="adc11301-8b89-4aa5-bdac-4959e51b8e4d" />
   <Project Path="McQueenMotors.Application/McQueenMotors.Application.csproj" />
+  <Project Path="McQueenMotors.Client/McQueenMotors.Client.csproj" Id="41ac0a13-2f89-4048-a1e2-36286985d6b1" />
   <Project Path="McQueenMotors.Domain/McQueenMotors.Domain.csproj" />
   <Project Path="McQueenMotors.Infrastructure/McQueenMotors.Infrastructure.csproj" />
 </Solution>
