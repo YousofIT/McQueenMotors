@@ -1,0 +1,112 @@
+.employee-page {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 8px 4px 40px;
+}
+
+.employee-header {
+    margin-bottom: 24px;
+}
+
+    .employee-header h1 {
+        margin: 0 0 6px;
+        color: #0f172a;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .employee-header p {
+        margin: 0;
+        color: #64748b;
+        font-size: 15px;
+    }
+
+.employee-card {
+    max-width: 650px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 20px;
+}
+
+    .form-group label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+.form-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .form-control:focus {
+        border-color: #64748b;
+        box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
+    }
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 6px;
+}
+
+    .form-actions .btn {
+        min-height: 42px;
+        padding: 0 18px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+.alert {
+    margin-bottom: 22px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+::deep .validation-message {
+    margin-top: 1px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .employee-page {
+        padding-bottom: 24px;
+    }
+
+    .employee-header h1 {
+        font-size: 25px;
+    }
+
+    .employee-card {
+        max-width: none;
+        padding: 20px;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+}
