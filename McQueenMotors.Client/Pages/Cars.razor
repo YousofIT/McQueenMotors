@@ -1,0 +1,315 @@
+﻿@page "/cars"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using McQueenMotors.Client.Enums
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Biler - McQueen Motors</PageTitle>
+
+<div class="cars-page">
+
+    <div class="cars-header">
+        <div>
+            <h1>Biler</h1>
+            <p>Overblik over biler hos McQueen Motors</p>
+        </div>
+
+        <button class="create-car-button"
+                @onclick="CreateCar">
+            Opret ny bil
+        </button>
+    </div>
+
+    <div class="cars-card">
+
+        <div class="filters">
+
+            <div class="search-field">
+                <label for="car-search">Søg</label>
+
+                <input id="car-search"
+                       type="text"
+                       placeholder="Søg efter mærke, model eller nummerplade..."
+                       @bind="searchText"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="filter-field">
+                <label for="brand-filter">Mærke</label>
+
+                <select id="brand-filter"
+                        @bind="selectedBrand">
+                    <option value="">Alle mærker</option>
+
+                    @foreach (var brand in GetBrands())
+                    {
+                        <option value="@brand">@brand</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="status-filter">Status</label>
+
+                <select id="status-filter"
+                        @bind="selectedStatus">
+                    <option value="">Alle statusser</option>
+                    <option value="@CarStatus.InPreparation">Til klargøring</option>
+                    <option value="@CarStatus.InStock">På lager</option>
+                    <option value="@CarStatus.Reserved">Reserveret</option>
+                    <option value="@CarStatus.Sold">Solgt</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button class="reset-button"
+                        @onclick="ResetFilters">
+                    Nulstil
+                </button>
+            </div>
+
+        </div>
+
+        @if (isLoading)
+        {
+            <div class="state-message">
+                Henter biler...
+            </div>
+        }
+        else if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="error-message">
+                @errorMessage
+            </div>
+        }
+        else if (!FilteredCars.Any())
+        {
+            <div class="empty-state">
+                <h2>Ingen biler fundet</h2>
+
+                <p>
+                    Der er ingen biler, som matcher de valgte filtre.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="cars-table">
+
+                    <thead>
+                        <tr>
+                            <th>Bil</th>
+                            <th>Årgang</th>
+                            <th>Nummerplade</th>
+                            <th>Pris</th>
+                            <th>Status</th>
+                            <th class="actions-column">Handling</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var car in FilteredCars)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="car-info">
+
+                                        <div class="car-image-placeholder"
+                                             aria-hidden="true">
+                                            Bil
+                                        </div>
+
+                                        <div>
+                                            <div class="car-name">
+                                                @car.Brand @car.Model
+                                            </div>
+
+                                            <div class="car-details">
+                                                @FormatMileage(car.Mileage) km
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <td>@car.Year</td>
+
+                                <td>
+                                    <span class="registration-number">
+                                        @car.RegistrationNumber
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @FormatCurrency(car.ListingPrice)
+                                </td>
+
+                                <td>
+                                    <span class="status-badge @GetStatusClass(car.Status)">
+                                        @GetStatusText(car.Status)
+                                    </span>
+                                </td>
+
+                                <td class="actions-column">
+                                    <button class="view-button"
+                                            @onclick="() => ViewCar(car.Id)">
+                                        Se bil
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@code {
+    private IEnumerable<CarModel> cars =
+        Enumerable.Empty<CarModel>();
+
+    private string searchText = string.Empty;
+    private string selectedBrand = string.Empty;
+    private string selectedStatus = string.Empty;
+
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    private IEnumerable<CarModel> FilteredCars
+    {
+        get
+        {
+            var result = cars;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                var search = searchText.Trim();
+
+                result = result.Where(car =>
+                    car.Brand.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    car.Model.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    car.RegistrationNumber.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(selectedBrand))
+            {
+                result = result.Where(car =>
+                    car.Brand.Equals(
+                        selectedBrand,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (Enum.TryParse<CarStatus>(
+                    selectedStatus,
+                    out var status))
+            {
+                result = result.Where(car =>
+                    car.Status == status);
+            }
+
+            return result
+                .OrderBy(car => car.Brand)
+                .ThenBy(car => car.Model);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cars = await CarService.GetAllAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke hentes biler fra serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private IEnumerable<string> GetBrands()
+    {
+        return cars
+            .Where(car =>
+                !string.IsNullOrWhiteSpace(car.Brand))
+            .Select(car => car.Brand)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(brand => brand);
+    }
+
+    private void ResetFilters()
+    {
+        searchText = string.Empty;
+        selectedBrand = string.Empty;
+        selectedStatus = string.Empty;
+    }
+
+    private void CreateCar()
+    {
+        NavigationManager.NavigateTo("/cars/create");
+    }
+
+    private void ViewCar(int carId)
+    {
+        NavigationManager.NavigateTo($"/cars/{carId}");
+    }
+
+    private static string GetStatusText(CarStatus status)
+    {
+        return status switch
+        {
+            CarStatus.InPreparation => "Til klargøring",
+            CarStatus.InStock => "På lager",
+            CarStatus.Reserved => "Reserveret",
+            CarStatus.Sold => "Solgt",
+            _ => "Ukendt"
+        };
+    }
+
+    private static string GetStatusClass(CarStatus status)
+    {
+        return status switch
+        {
+            CarStatus.InPreparation => "status-preparation",
+            CarStatus.InStock => "status-stock",
+            CarStatus.Reserved => "status-reserved",
+            CarStatus.Sold => "status-sold",
+            _ => string.Empty
+        };
+    }
+
+    private static string FormatCurrency(decimal value)
+    {
+        return value.ToString(
+            "N0",
+            new System.Globalization.CultureInfo("da-DK"))
+            + " kr.";
+    }
+
+    private static string FormatMileage(int mileage)
+    {
+        return mileage.ToString(
+            "N0",
+            new System.Globalization.CultureInfo("da-DK"));
+    }
+}

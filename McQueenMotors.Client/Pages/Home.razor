@@ -1,7 +1,396 @@
 ﻿@page "/"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
-<PageTitle>Home</PageTitle>
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
 
-<h1>Hello, world!</h1>
+@inject DashboardService DashboardService
 
-Welcome to your new app.
+<PageTitle>Dashboard - McQueen Motors</PageTitle>
+
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Velkommen tilbage. Her får du et hurtigt overblik over McQueen Motors.</p>
+        </div>
+
+        <div class="date-box">
+            <i class="bi bi-calendar3"></i>
+            <span>1. jan. @DateTime.Now.Year – 31. dec. @DateTime.Now.Year</span>
+            <i class="bi bi-chevron-down"></i>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="dashboard-message">
+            Indlæser dashboard...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else if (dashboard is not null)
+    {
+        <div class="kpi-grid">
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-icon sold-icon">
+                    <i class="bi bi-tag-fill"></i>
+                </div>
+
+                <div class="kpi-content">
+                    <span class="kpi-label">Solgte biler</span>
+                    <strong class="kpi-value">@dashboard.TotalSoldCars</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-icon revenue-icon">
+                    <i class="bi bi-stack"></i>
+                </div>
+
+                <div class="kpi-content">
+                    <span class="kpi-label">Omsætning i alt</span>
+                    <strong class="kpi-value">
+                        @FormatCurrency(dashboard.TotalRevenue)
+                    </strong>
+
+                    @if (dashboard.TotalSoldCars > 0)
+                    {
+                        <span class="kpi-description">
+                            (@FormatCurrency(dashboard.TotalRevenue / dashboard.TotalSoldCars) pr. bil i gennemsnit)
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-icon profit-icon">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+
+                <div class="kpi-content">
+                    <span class="kpi-label">Fortjeneste i alt</span>
+                    <strong class="kpi-value">
+                        @FormatCurrency(dashboard.TotalProfit)
+                    </strong>
+
+                    @if (dashboard.TotalSoldCars > 0)
+                    {
+                        <span class="kpi-description">
+                            (@FormatCurrency(dashboard.TotalProfit / dashboard.TotalSoldCars) pr. bil i gennemsnit)
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-grid">
+            <section class="dashboard-card chart-card">
+                <div class="card-heading">
+                    <h2>Solgte biler (seneste 6 måneder)</h2>
+                </div>
+
+                @if (!dashboard.MonthlySales.Any())
+                {
+                    <div class="empty-state">
+                        Ingen salgsdata endnu.
+                    </div>
+                }
+                else
+                {
+                    <div class="bar-chart">
+                        <div class="chart-y-axis">
+                            <span>10</span>
+                            <span>8</span>
+                            <span>6</span>
+                            <span>4</span>
+                            <span>2</span>
+                            <span>0</span>
+                        </div>
+
+                        <div class="chart-area">
+                            <div class="grid-lines">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="bars">
+                                @foreach (var sale in dashboard.MonthlySales)
+                                {
+                                    <div class="bar-column">
+                                        <div class="bar-value">
+                                            @sale.NumberOfSales
+                                        </div>
+
+                                        <div class="bar-track">
+                                            <div class="bar"
+                                                 style="height: @GetBarHeight(sale.NumberOfSales)">
+                                            </div>
+                                        </div>
+
+                                        <span class="bar-label">
+                                            @GetMonthName(sale.Month)
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="dashboard-card stock-card">
+                <div class="card-heading">
+                    <h2>Biler i alt</h2>
+                </div>
+
+                <div class="stock-content">
+                    <div class="donut-chart" style="@GetDonutStyle()">
+                        <div class="donut-center">
+                            <strong>@GetTotalActiveCars()</strong>
+                            <span>biler i alt</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-legend">
+                        <div class="legend-row">
+                            <span class="legend-indicator in-stock"></span>
+
+                            <div class="legend-text">
+                                <span>Biler på lager</span>
+                                <small>(@GetPercentage(dashboard.InStockCars)%)</small>
+                            </div>
+
+                            <strong>@dashboard.InStockCars</strong>
+                        </div>
+
+                        <div class="legend-row">
+                            <span class="legend-indicator preparation"></span>
+
+                            <div class="legend-text">
+                                <span>Biler til klargøring</span>
+                                <small>(@GetPercentage(dashboard.InPreparationCars)%)</small>
+                            </div>
+
+                            <strong>@dashboard.InPreparationCars</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="activity-grid">
+            <section class="dashboard-card activity-card">
+                <div class="activity-heading">
+                    <h2>Seneste solgte biler</h2>
+
+                    <a href="/sales">
+                        Se alle salg
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                @if (!dashboard.RecentSales.Any())
+                {
+                    <div class="empty-state">
+                        Der er endnu ingen registrerede salg.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Dato</th>
+                                    <th>Bil</th>
+                                    <th>Salgspris</th>
+                                    <th>Fortjeneste</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var sale in dashboard.RecentSales)
+                                {
+                                    <tr>
+                                        <td>@sale.SaleDate.ToString("dd. MMM yyyy")</td>
+                                        <td>@sale.CarName</td>
+                                        <td>@FormatCurrency(sale.SalePrice)</td>
+                                        <td>@FormatCurrency(sale.Profit)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <section class="dashboard-card activity-card">
+                <div class="activity-heading">
+                    <h2>Seneste omkostninger</h2>
+
+                    <a href="/expenses">
+                        Se alle omkostninger
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                @if (!dashboard.RecentExpenses.Any())
+                {
+                    <div class="empty-state">
+                        Der er endnu ingen registrerede omkostninger.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Dato</th>
+                                    <th>Bil</th>
+                                    <th>Type</th>
+                                    <th>Beløb</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var expense in dashboard.RecentExpenses)
+                                {
+                                    <tr>
+                                        <td>@expense.Date.ToString("dd. MMM yyyy")</td>
+                                        <td>@expense.CarName</td>
+                                        <td>@expense.Type</td>
+                                        <td>@FormatCurrency(expense.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    private DashboardModel? dashboard;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            dashboard = await DashboardService.GetDashboardAsync();
+
+            if (dashboard is null)
+            {
+                errorMessage = "Dashboard-data kunne ikke indlæses.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string FormatCurrency(decimal amount)
+    {
+        return $"{amount:N0} kr.";
+    }
+
+    private int GetTotalActiveCars()
+    {
+        if (dashboard is null)
+        {
+            return 0;
+        }
+
+        return dashboard.InStockCars + dashboard.InPreparationCars;
+    }
+
+    private int GetPercentage(int amount)
+    {
+        var total = GetTotalActiveCars();
+
+        if (total == 0)
+        {
+            return 0;
+        }
+
+        return (int)Math.Round(amount / (double)total * 100);
+    }
+
+    private string GetDonutStyle()
+    {
+        var total = GetTotalActiveCars();
+
+        if (dashboard is null || total == 0)
+        {
+            return "--stock-percentage: 0%;";
+        }
+
+        var percentage = dashboard.InStockCars / (double)total * 100;
+
+        var percentageText = percentage.ToString(
+            System.Globalization.CultureInfo.InvariantCulture);
+
+        return $"--stock-percentage: {percentageText}%;";
+    }
+
+    private string GetBarHeight(int numberOfSales)
+    {
+        if (dashboard is null)
+        {
+            return "0%";
+        }
+
+        var sales = dashboard.MonthlySales.ToList();
+
+        if (sales.Count == 0)
+        {
+            return "0%";
+        }
+
+        var maxValue = Math.Max(10, sales.Max(x => x.NumberOfSales));
+        var percentage = numberOfSales / (double)maxValue * 100;
+
+        return percentage.ToString(
+            "0.##",
+            System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+
+    private string GetMonthName(int month)
+    {
+        return month switch
+        {
+            1 => "Jan",
+            2 => "Feb",
+            3 => "Mar",
+            4 => "Apr",
+            5 => "Maj",
+            6 => "Jun",
+            7 => "Jul",
+            8 => "Aug",
+            9 => "Sep",
+            10 => "Okt",
+            11 => "Nov",
+            12 => "Dec",
+            _ => string.Empty
+        };
+    }
+}

@@ -1,29 +1,82 @@
-@page "/employees/create"@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@page "/employees/create"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
 @inject AuthService AuthService
-<PageTitle>Opret medarbejder - McQueen Motors</PageTitle><div class="employee-page"><div class="employee-header"><div><h1>Opret medarbejder</h1><p>Opret en ny medarbejder med adgang til McQueen Motors.</p></div></div><div class="employee-card">
+
+<PageTitle>Opret medarbejder - McQueen Motors</PageTitle>
+
+<div class="employee-page">
+    <div class="employee-header">
+        <div>
+            <h1>Opret medarbejder</h1>
+            <p>Opret en ny medarbejder med adgang til McQueen Motors.</p>
+        </div>
+    </div>
+
+    <div class="employee-card">
+
         @if (isCreated)
         {
-            <div class="alert alert-success">                Medarbejderen er oprettet.
-            </div>        }
+            <div class="alert alert-success">
+                Medarbejderen er oprettet.
+            </div>
+        }
 
         @if (!string.IsNullOrWhiteSpace(errorMessage))
         {
-            <div class="alert alert-danger">                @errorMessage
-            </div>        }
+            <div class="alert alert-danger">
+                @errorMessage
+            </div>
+        }
 
-        <EditForm Model="@model"OnValidSubmit="HandleCreateEmployee"><DataAnnotationsValidator /><div class="form-group"><label for="name">Navn</label><InputText id="name"class="form-control"                           @bind-Value="model.Name" /><ValidationMessage For="@(() => model.Name)" /></div><div class="form-group"><label for="email">E-mail</label><InputText id="email"
+        <EditForm Model="@model" OnValidSubmit="HandleCreateEmployee">
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="name">Navn</label>
+
+                <InputText id="name"
+                           class="form-control"
+                           @bind-Value="model.Name" />
+
+                <ValidationMessage For="@(() => model.Name)" />
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+
+                <InputText id="email"
                            class="form-control"
                            type="email"
-                           @bind-Value="model.Email" /><ValidationMessage For="@(() => model.Email)" /></div><div class="form-group"><label for="password">Adgangskode</label><InputText id="password"
+                           @bind-Value="model.Email" />
+
+                <ValidationMessage For="@(() => model.Email)" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Adgangskode</label>
+
+                <InputText id="password"
                            class="form-control"
                            type="password"
-                           @bind-Value="model.Password" /><ValidationMessage For="@(() => model.Password)" /></div><div class="form-actions"><button type="submit"
+                           @bind-Value="model.Password" />
+
+                <ValidationMessage For="@(() => model.Password)" />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit"
                         class="btn btn-primary"
-                        disabled="@isSubmitting">                    @(isSubmitting
-                        ? "Opretter..."                        : "Opret medarbejder")
-                </button></div></EditForm></div></div>
+                        disabled="@isSubmitting">
+                    @(isSubmitting ? "Opretter..." : "Opret medarbejder")
+                </button>
+            </div>
+        </EditForm>
+
+    </div>
+</div>
+
 @code {
     private CreateEmployeeModel model = new();
 
@@ -37,28 +90,25 @@
         isCreated = false;
         errorMessage = null;
 
-        try        {
-            var success =
-                await AuthService.CreateEmployeeAsync(model);
+        try
+        {
+            var success = await AuthService.CreateEmployeeAsync(model);
 
             if (!success)
             {
-                errorMessage =
-                    "Medarbejderen kunne ikke oprettes.";
-
+                errorMessage = "Medarbejderen kunne ikke oprettes.";
                 return;
             }
 
             isCreated = true;
-
             model = new CreateEmployeeModel();
         }
         catch (HttpRequestException)
         {
-            errorMessage =
-                "Der kunne ikke oprettes forbindelse til serveren.";
+            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
         }
-        finally        {
+        finally
+        {
             isSubmitting = false;
         }
     }
