@@ -1,0 +1,252 @@
+@page "/cars/{CarId:int}/sale"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using McQueenMotors.Client.Enums
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject SaleService SaleService
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Registrer salg - McQueen Motors</PageTitle>
+
+<div class="create-sale-page">
+    @if (isLoading)
+    {
+        <div class="state-card">
+            <h2>Henter bil...</h2>
+            <p>Vent et øjeblik.</p>
+        </div>
+    }
+    else if (car is null)
+    {
+        <div class="state-card">
+            <h2>Bilen blev ikke fundet</h2>
+            <p>
+                Bilen findes ikke eller er blevet slettet.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoBackToCars">
+                Tilbage til biler
+            </button>
+        </div>
+    }
+    else if (car.Status == CarStatus.Sold)
+    {
+        <div class="state-card">
+            <h2>Bilen er allerede solgt</h2>
+            <p>
+                Der kan ikke registreres endnu et salg på denne bil.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoBack">
+                Tilbage til bilen
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+            <button type="button"
+                    class="back-button"
+                    @onclick="GoBack">
+                ← Tilbage til bilen
+            </button>
+
+            <h1>Registrer salg</h1>
+
+            <p>
+                @car.Brand @car.Model · @car.RegistrationNumber
+            </p>
+        </div>
+
+        <div class="sale-summary">
+            <div class="summary-item">
+                <span>Annonceret salgspris</span>
+                <strong>@FormatPrice(car.ListingPrice)</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Samlet kostpris</span>
+                <strong>@FormatPrice(car.TotalCost)</strong>
+            </div>
+        </div>
+
+        <EditForm Model="@model"
+                  OnValidSubmit="@HandleSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Salgsoplysninger</h2>
+                    <p>
+                        Registrer den faktiske salgspris og salgsdato.
+                    </p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Faktisk salgspris *</label>
+
+                        <div class="price-input">
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.SalePrice" />
+                            <span>kr.</span>
+                        </div>
+
+                        <ValidationMessage For="@(() => model.SalePrice)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Salgsdato *</label>
+
+                        <InputDate class="form-control"
+                                   @bind-Value="model.SaleDate" />
+
+                        <ValidationMessage For="@(() => model.SaleDate)" />
+                    </div>
+                </div>
+
+                @if (model.SalePrice > 0)
+                {
+                    <div class="profit-preview">
+                        <span>Forventet fortjeneste ud fra salgsprisen</span>
+
+                        <strong>
+                            @FormatPrice(model.SalePrice - car.TotalCost)
+                        </strong>
+
+                        <small>
+                            Den endelige fortjeneste beregnes af systemet
+                            ved registrering af salget.
+                        </small>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="submit-error">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="form-actions">
+                <button type="button"
+                        class="secondary-button"
+                        disabled="@isSaving"
+                        @onclick="GoBack">
+                    Annuller
+                </button>
+
+                <button type="submit"
+                        class="primary-button"
+                        disabled="@isSaving">
+                    @(isSaving
+                        ? "Registrerer..."
+                        : "Registrer salg")
+                </button>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int CarId { get; set; }
+
+    private readonly CreateSaleModel model = new();
+
+    private CarModel? car;
+
+    private bool isLoading = true;
+
+    private bool isSaving;
+
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            car = await CarService.GetByIdAsync(CarId);
+
+            if (car is not null)
+            {
+                model.CarId = CarId;
+
+                if (model.SalePrice == 0)
+                {
+                    model.SalePrice = car.ListingPrice;
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = null;
+        isSaving = true;
+
+        try
+        {
+            model.CarId = CarId;
+
+            var success =
+                await SaleService.CreateAsync(model);
+
+            if (!success)
+            {
+                errorMessage =
+                    "Salget kunne ikke registreres. Bilen kan allerede være solgt.";
+
+                return;
+            }
+
+            NavigationManager.NavigateTo(
+                $"/cars/{CarId}");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private static string FormatPrice(decimal price)
+    {
+        return $"{price:N0} kr.";
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo(
+            $"/cars/{CarId}");
+    }
+
+    private void GoBackToCars()
+    {
+        NavigationManager.NavigateTo("/cars");
+    }
+}

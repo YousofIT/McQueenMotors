@@ -1,0 +1,187 @@
+@page "/sales"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject SaleService SaleService
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Salg - McQueen Motors</PageTitle>
+
+<div class="sales-page">
+    <div class="sales-header">
+        <div>
+            <h1>Salg</h1>
+            <p>Overblik over registrerede bilsalg.</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="sales-card message-card">
+            Indlæser salg...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="summary-grid">
+            <div class="sales-card summary-card">
+                <span>Antal salg</span>
+                <strong>@sales.Count</strong>
+            </div>
+
+            <div class="sales-card summary-card">
+                <span>Samlet omsætning</span>
+                <strong>
+                    @FormatCurrency(sales.Sum(x => x.Sale.SalePrice))
+                </strong>
+            </div>
+
+            <div class="sales-card summary-card">
+                <span>Samlet fortjeneste</span>
+                <strong>
+                    @FormatCurrency(sales.Sum(x => x.Sale.Profit))
+                </strong>
+            </div>
+        </div>
+
+        <section class="sales-card table-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Registrerede salg</h2>
+                    <p>Alle gennemførte bilsalg.</p>
+                </div>
+            </div>
+
+            @if (sales.Count == 0)
+            {
+                <div class="empty-state">
+                    Der er endnu ingen registrerede salg.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Bil</th>
+                                <th>Nummerplade</th>
+                                <th>Salgsdato</th>
+                                <th>Salgspris</th>
+                                <th>Fortjeneste</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in sales)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            @item.Car.Brand @item.Car.Model
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @item.Car.RegistrationNumber
+                                    </td>
+
+                                    <td>
+                                        @item.Sale.SaleDate.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @FormatCurrency(item.Sale.SalePrice)
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            @FormatCurrency(item.Sale.Profit)
+                                        </strong>
+                                    </td>
+
+                                    <td class="action-column">
+                                        <button class="view-button"
+                                                @onclick="() => ViewCar(item.Car.Id)">
+                                            Se bil
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private readonly List<SaleListItem> sales = new();
+
+    private bool isLoading = true;
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var saleModels = (await SaleService.GetAllAsync())
+                .OrderByDescending(sale => sale.SaleDate)
+                .ToList();
+
+            var cars = (await CarService.GetAllAsync())
+                .ToDictionary(car => car.Id);
+
+            foreach (var sale in saleModels)
+            {
+                if (cars.TryGetValue(sale.CarId, out var car))
+                {
+                    sales.Add(
+                        new SaleListItem
+                        {
+                            Sale = sale,
+                            Car = car
+                        });
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ViewCar(int carId)
+    {
+        NavigationManager.NavigateTo($"/cars/{carId}");
+    }
+
+    private string FormatCurrency(decimal amount)
+    {
+        return $"{amount:N0} kr.";
+    }
+
+    private class SaleListItem
+    {
+        public SaleModel Sale { get; set; } = new();
+
+        public CarModel Car { get; set; } = new();
+    }
+}
