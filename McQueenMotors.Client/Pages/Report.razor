@@ -1,0 +1,235 @@
+@page "/report"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject ReportService ReportService
+
+<PageTitle>Rapport - McQueen Motors</PageTitle>
+
+<div class="report-page">
+    <div class="report-header">
+        <div>
+            <h1>Salgsrapport</h1>
+            <p>Se salg, omsætning og fortjeneste for en valgt periode.</p>
+        </div>
+    </div>
+
+    <section class="report-card filter-card">
+        <div class="filter-grid">
+            <div class="form-group">
+                <label for="fromDate">Fra dato</label>
+                <input id="fromDate"
+                       type="date"
+                       class="form-control"
+                       @bind="fromDate" />
+            </div>
+
+            <div class="form-group">
+                <label for="toDate">Til dato</label>
+                <input id="toDate"
+                       type="date"
+                       class="form-control"
+                       @bind="toDate" />
+            </div>
+
+            <div class="filter-actions">
+                <button class="btn btn-primary"
+                        @onclick="LoadReport"
+                        disabled="@isLoading">
+                    @(isLoading ? "Indlæser..." : "Vis rapport")
+                </button>
+
+                @if (report is not null)
+                {
+                    <button class="btn btn-outline-secondary"
+                            @onclick="DownloadPdf">
+                        Hent PDF
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">
+                @errorMessage
+            </div>
+        }
+    </section>
+
+    @if (report is not null)
+    {
+        <div class="report-period">
+            Periode:
+            <strong>
+                @report.FromDate.ToString("dd/MM/yyyy")
+                -
+                @report.ToDate.ToString("dd/MM/yyyy")
+            </strong>
+        </div>
+
+        <div class="summary-grid">
+            <div class="report-card summary-card">
+                <span>Solgte biler</span>
+                <strong>@report.TotalSoldCars</strong>
+            </div>
+
+            <div class="report-card summary-card">
+                <span>Omsætning</span>
+                <strong>@FormatCurrency(report.TotalRevenue)</strong>
+            </div>
+
+            <div class="report-card summary-card">
+                <span>Samlede omkostninger</span>
+                <strong>@FormatCurrency(report.TotalCosts)</strong>
+            </div>
+
+            <div class="report-card summary-card">
+                <span>Fortjeneste</span>
+                <strong>@FormatCurrency(report.TotalProfit)</strong>
+            </div>
+        </div>
+
+        <section class="report-card sales-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Salg</h2>
+                    <p>Salg registreret i den valgte periode.</p>
+                </div>
+            </div>
+
+            @if (!report.Sales.Any())
+            {
+                <div class="empty-state">
+                    Der er ingen registrerede salg i denne periode.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Bil</th>
+                                <th>Nummerplade</th>
+                                <th>Dato</th>
+                                <th>Salgspris</th>
+                                <th>Omkostninger</th>
+                                <th>Fortjeneste</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var sale in report.Sales)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@sale.CarName</strong>
+                                    </td>
+
+                                    <td>
+                                        @sale.RegistrationNumber
+                                    </td>
+
+                                    <td>
+                                        @sale.SaleDate.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @FormatCurrency(sale.SalePrice)
+                                    </td>
+
+                                    <td>
+                                        @FormatCurrency(sale.TotalCost)
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            @FormatCurrency(sale.Profit)
+                                        </strong>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private DateTime fromDate =
+        new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+    private DateTime toDate = DateTime.Today;
+
+    private ReportModel? report;
+
+    private bool isLoading;
+
+    private string? errorMessage;
+
+    private async Task LoadReport()
+    {
+        errorMessage = null;
+
+        if (fromDate.Date > toDate.Date)
+        {
+            errorMessage =
+                "Fra-dato må ikke være efter til-dato.";
+
+            report = null;
+
+            return;
+        }
+
+        try
+        {
+            isLoading = true;
+
+            report = await ReportService.GetReportAsync(
+                fromDate,
+                toDate);
+
+            if (report is null)
+            {
+                errorMessage =
+                    "Rapporten kunne ikke indlæses.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task DownloadPdf()
+    {
+        errorMessage = null;
+
+        try
+        {
+            await ReportService.DownloadPdfAsync(
+                fromDate,
+                toDate);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "PDF-rapporten kunne ikke hentes.";
+        }
+    }
+
+    private string FormatCurrency(decimal amount)
+    {
+        return $"{amount:N0} kr.";
+    }
+}
