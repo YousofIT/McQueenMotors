@@ -10,6 +10,11 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="8.0.31" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.29" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.29" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\Image\" />
   </ItemGroup>
 
 </Project>

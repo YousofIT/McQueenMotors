@@ -1,0 +1,208 @@
+﻿@page "/expenses"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+@inject ExpenseService ExpenseService
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Omkostninger - McQueen Motors</PageTitle>
+
+<div class="expenses-page">
+
+    <div class="expenses-header">
+        <div>
+            <h1>Omkostninger</h1>
+            <p>Overblik over registrerede omkostninger på biler.</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="expenses-card message-card">
+            Indlæser omkostninger...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="summary-grid">
+
+            <div class="expenses-card summary-card">
+                <span>Antal omkostninger</span>
+                <strong>@expenses.Count</strong>
+            </div>
+
+            <div class="expenses-card summary-card">
+                <span>Samlede omkostninger</span>
+                <strong>
+                    @FormatCurrency(
+                        expenses.Sum(x => x.Expense.Amount))
+                </strong>
+            </div>
+
+            <div class="expenses-card summary-card">
+                <span>Biler med omkostninger</span>
+                <strong>
+                    @(expenses
+                        .Select(x => x.Car.Id)
+                        .Distinct()
+                        .Count())
+                </strong>
+            </div>
+
+        </div>
+
+        <section class="expenses-card table-card">
+
+            <div class="card-heading">
+                <div>
+                    <h2>Registrerede omkostninger</h2>
+                    <p>Alle omkostninger registreret på biler.</p>
+                </div>
+            </div>
+
+            @if (expenses.Count == 0)
+            {
+                <div class="empty-state">
+                    Der er endnu ingen registrerede omkostninger.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="expenses-table">
+                        <thead>
+                            <tr>
+                                <th>Bil</th>
+                                <th>Nummerplade</th>
+                                <th>Type</th>
+                                <th>Leverandør</th>
+                                <th>Dato</th>
+                                <th>Beløb</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in expenses)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            @item.Car.Brand @item.Car.Model
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @item.Car.RegistrationNumber
+                                    </td>
+
+                                    <td>
+                                        @item.Expense.Type
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(
+                                            item.Expense.Supplier)
+                                            ? "-"
+                                            : item.Expense.Supplier)
+                                    </td>
+
+                                    <td>
+                                        @item.Expense.Date.ToString(
+                                            "dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            @FormatCurrency(
+                                                item.Expense.Amount)
+                                        </strong>
+                                    </td>
+
+                                    <td class="action-column">
+                                        <button class="view-button"
+                                                @onclick="() => ViewCar(
+                                                                                                                                            item.Car.Id)">
+Se bil
+</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </section>
+    }
+
+</div>
+
+@code {
+    private readonly List<ExpenseListItem> expenses = new();
+
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var expenseModels =
+                (await ExpenseService.GetAllAsync())
+                    .OrderByDescending(expense => expense.Date)
+                    .ToList();
+
+            var cars =
+                (await CarService.GetAllAsync())
+                    .ToDictionary(car => car.Id);
+
+            foreach (var expense in expenseModels)
+            {
+                if (cars.TryGetValue(
+                    expense.CarId,
+                    out var car))
+                {
+                    expenses.Add(
+                        new ExpenseListItem
+                        {
+                            Expense = expense,
+                            Car = car
+                        });
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ViewCar(int carId)
+    {
+        NavigationManager.NavigateTo($"/cars/{carId}");
+    }
+
+    private string FormatCurrency(decimal amount)
+    {
+        return $"{amount:N0} kr.";
+    }
+
+    private class ExpenseListItem
+    {
+        public ExpenseModel Expense { get; set; } = new();
+        public CarModel Car { get; set; } = new();
+    }
+}

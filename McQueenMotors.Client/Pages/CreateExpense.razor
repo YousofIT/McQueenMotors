@@ -1,0 +1,234 @@
+﻿@page "/cars/{CarId:int}/expenses/create"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+@inject ExpenseService ExpenseService
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Registrer omkostning - McQueen Motors</PageTitle>
+
+<div class="create-expense-page">
+
+    @if (isLoading)
+    {
+        <div class="state-card">
+            <h2>Henter bil...</h2>
+            <p>Vent et øjeblik.</p>
+        </div>
+    }
+    else if (car is null)
+    {
+        <div class="state-card">
+            <h2>Bilen blev ikke fundet</h2>
+            <p>
+                Bilen findes ikke eller er blevet slettet.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoBackToCars">
+                Tilbage til biler
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+            <button type="button"
+                    class="back-button"
+                    @onclick="GoBack">
+                ← Tilbage til bilen
+            </button>
+
+            <h1>Registrer omkostning</h1>
+
+            <p>
+                @car.Brand @car.Model · @car.RegistrationNumber
+            </p>
+        </div>
+
+        <EditForm Model="@model"
+                  OnValidSubmit="@HandleSubmit">
+
+            <DataAnnotationsValidator />
+
+            <div class="form-card">
+
+                <div class="card-header">
+                    <h2>Omkostningsoplysninger</h2>
+                    <p>
+                        Registrer en udgift, der er knyttet til bilen.
+                    </p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label>Type *</label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="model.Type"
+                                   placeholder="F.eks. reparation, service eller klargøring" />
+
+                        <ValidationMessage For="@(() => model.Type)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Beløb *</label>
+
+                        <div class="price-input">
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.Amount" />
+                            <span>kr.</span>
+                        </div>
+
+                        <ValidationMessage For="@(() => model.Amount)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Dato *</label>
+
+                        <InputDate class="form-control"
+                                   @bind-Value="model.Date" />
+
+                        <ValidationMessage For="@(() => model.Date)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Leverandør</label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="model.Supplier"
+                                   placeholder="Valgfrit" />
+
+                        <ValidationMessage For="@(() => model.Supplier)" />
+                    </div>
+
+                </div>
+
+                <div class="form-field description-section">
+                    <label>Beskrivelse</label>
+
+                    <InputTextArea class="form-control description-field"
+                                   @bind-Value="model.Description"
+                                   placeholder="Valgfri note om omkostningen" />
+
+                    <ValidationMessage For="@(() => model.Description)" />
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="submit-error">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="form-actions">
+
+                <button type="button"
+                        class="secondary-button"
+                        disabled="@isSaving"
+                        @onclick="GoBack">
+                    Annuller
+                </button>
+
+                <button type="submit"
+                        class="primary-button"
+                        disabled="@isSaving">
+                    @(isSaving
+                        ? "Registrerer..."
+                        : "Registrer omkostning")
+                </button>
+
+            </div>
+
+        </EditForm>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int CarId { get; set; }
+
+    private readonly CreateExpenseModel model = new();
+
+    private CarModel? car;
+
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            car = await CarService.GetByIdAsync(CarId);
+
+            if (car is not null)
+            {
+                model.CarId = CarId;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = null;
+        isSaving = true;
+
+        try
+        {
+            model.CarId = CarId;
+
+            var success =
+                await ExpenseService.CreateAsync(model);
+
+            if (!success)
+            {
+                errorMessage =
+                    "Omkostningen kunne ikke registreres. Prøv igen.";
+
+                return;
+            }
+
+            NavigationManager.NavigateTo(
+                $"/cars/{CarId}");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo(
+            $"/cars/{CarId}");
+    }
+
+    private void GoBackToCars()
+    {
+        NavigationManager.NavigateTo("/cars");
+    }
+}

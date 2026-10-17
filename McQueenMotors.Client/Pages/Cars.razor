@@ -7,6 +7,7 @@
 
 @inject CarService CarService
 @inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
 
 <PageTitle>Biler - McQueen Motors</PageTitle>
 
@@ -119,10 +120,19 @@
                                 <td>
                                     <div class="car-info">
 
-                                        <div class="car-image-placeholder"
-                                             aria-hidden="true">
-                                            Bil
-                                        </div>
+                                        @if (string.IsNullOrWhiteSpace(car.ImagePath))
+                                        {
+                                            <div class="car-image-placeholder"
+                                                 aria-hidden="true">
+                                                Bil
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <img src="@GetImageUrl(car.ImagePath)"
+                                                 alt="@($"{car.Brand} {car.Model}")"
+                                                 class="car-image" />
+                                        }
 
                                         <div>
                                             <div class="car-name">
@@ -272,6 +282,20 @@
     private void ViewCar(int carId)
     {
         NavigationManager.NavigateTo($"/cars/{carId}");
+    }
+
+    private string GetImageUrl(string imagePath)
+    {
+        if (imagePath.StartsWith(
+            "http",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return imagePath;
+        }
+
+        return new Uri(
+            HttpClient.BaseAddress!,
+            imagePath.TrimStart('/')).ToString();
     }
 
     private static string GetStatusText(CarStatus status)

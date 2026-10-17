@@ -1,0 +1,169 @@
+.delete-car-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+.back-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+}
+
+    .back-button:hover {
+        text-decoration: underline;
+    }
+
+.delete-card {
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+    .delete-card h2 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        color: #0f172a;
+    }
+
+    .delete-card p {
+        color: #64748b;
+    }
+
+.warning-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.warning-text {
+    margin: 0 0 24px;
+}
+
+.car-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+    .car-information div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .car-information span {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .car-information strong {
+        color: #0f172a;
+        font-size: 15px;
+    }
+
+.delete-error {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+.delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.delete-button,
+.secondary-button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-button {
+    border: 1px solid #b91c1c;
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+    .delete-button:hover:not(:disabled) {
+        background: #991b1b;
+        border-color: #991b1b;
+    }
+
+.secondary-button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+    .secondary-button:hover:not(:disabled) {
+        background: #f8fafc;
+    }
+
+    .delete-button:disabled,
+    .secondary-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+@media (max-width: 650px) {
+    .delete-car-page {
+        padding: 20px 14px;
+    }
+
+    .delete-card {
+        padding: 20px;
+    }
+
+    .car-information {
+        grid-template-columns: 1fr;
+    }
+
+    .delete-actions {
+        flex-direction: column-reverse;
+    }
+
+    .delete-button,
+    .secondary-button {
+        width: 100%;
+    }
+}

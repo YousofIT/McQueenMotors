@@ -1,0 +1,396 @@
+.view-car-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.back-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #475569;
+}
+
+    .back-button:hover {
+        text-decoration: underline;
+    }
+
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+    .title-row h1 {
+        margin: 0 0 6px;
+        font-size: 30px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .title-row p {
+        margin: 0;
+        color: #64748b;
+    }
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-preparation {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-stock {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-reserved {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-sold {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.car-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.car-image-card {
+    min-height: 390px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.car-image {
+    display: block;
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+}
+
+.car-placeholder {
+    width: 100%;
+    height: 390px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #e5e7eb;
+    color: #64748b;
+}
+
+    .car-placeholder span {
+        font-size: 40px;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    .car-placeholder p {
+        margin: 8px 0 0;
+    }
+
+.price-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.price-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 130px;
+}
+
+    .price-card span {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .price-card strong {
+        color: #0f172a;
+        font-size: 22px;
+    }
+
+.actions-card,
+.details-card,
+.state-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.actions-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+    .actions-card h2,
+    .card-header h2,
+    .state-card h2 {
+        margin: 0 0 6px;
+        color: #0f172a;
+        font-size: 19px;
+    }
+
+    .actions-card p,
+    .card-header p,
+    .state-card p {
+        margin: 0;
+        color: #64748b;
+    }
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-button {
+    border: 1px solid #0f172a;
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.secondary-button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+.danger-button {
+    border: 1px solid #fecaca;
+    background: #fff;
+    color: #b91c1c;
+}
+
+.primary-button:hover {
+    opacity: 0.9;
+}
+
+.secondary-button:hover {
+    background: #f8fafc;
+}
+
+.danger-button:hover {
+    background: #fef2f2;
+}
+
+.card-header {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+    .detail-item span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .detail-item strong {
+        color: #0f172a;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+.description,
+.empty-description {
+    margin: 0;
+    line-height: 1.7;
+}
+
+.description {
+    color: #334155;
+    white-space: pre-wrap;
+}
+
+.empty-description {
+    color: #94a3b8;
+}
+
+.submit-error,
+.error-state {
+    color: #b91c1c;
+}
+
+@media (max-width: 1000px) {
+    .car-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .actions-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .view-car-page {
+        padding: 20px 14px;
+    }
+
+    .title-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .car-image-card,
+    .car-image,
+    .car-placeholder {
+        height: 260px;
+        min-height: 260px;
+    }
+
+    .price-overview,
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+        width: 100%;
+    }
+
+    .expense-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .expense-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .expense-table th,
+        .expense-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .expense-table th {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .expense-table td {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .expense-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .expense-table td strong {
+            color: #0f172a;
+        }
+
+        .expense-table .amount-column {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+    .expense-total {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 24px;
+        padding: 18px 12px 0;
+        margin-top: 8px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+        .expense-total span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .expense-total strong {
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+    @media (max-width: 650px) {
+        .expense-table {
+            min-width: 650px;
+        }
+
+        .expense-total {
+            justify-content: space-between;
+            gap: 12px;
+        }
+    }
+}

@@ -1,0 +1,202 @@
+.create-expense-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+    .page-header h1 {
+        margin: 0 0 6px;
+        font-size: 30px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #64748b;
+    }
+
+.back-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+}
+
+    .back-button:hover {
+        text-decoration: underline;
+    }
+
+.form-card,
+.state-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card-header {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .card-header h2,
+    .state-card h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
+        color: #0f172a;
+    }
+
+    .card-header p,
+    .state-card p {
+        margin: 0;
+        color: #64748b;
+    }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .form-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+.form-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    outline: none;
+}
+
+    .form-control:focus {
+        border-color: #64748b;
+        box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.12);
+    }
+
+.price-input {
+    position: relative;
+}
+
+    .price-input .form-control {
+        padding-right: 45px;
+    }
+
+    .price-input span {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+.description-section {
+    margin-top: 20px;
+}
+
+.description-field {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.validation-message {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.submit-error {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.primary-button,
+.secondary-button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-button {
+    border: 1px solid #0f172a;
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.secondary-button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+.primary-button:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #f8fafc;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .create-expense-page {
+        padding: 20px 14px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .primary-button,
+    .secondary-button {
+        width: 100%;
+    }
+}

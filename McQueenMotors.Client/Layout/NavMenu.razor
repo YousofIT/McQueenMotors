@@ -1,39 +1,169 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">McQueenMotors.Client</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using McQueenMotors.Client.Services
+
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="brand">
+
+    <a href=""
+       class="brand-link">
+
+        <div class="car-logo" aria-hidden="true">
+            <svg viewBox="0 0 180 48"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path d="M20 36
+                C28 25, 42 22, 60 22
+                C74 9, 96 6, 118 10
+                C132 12, 142 18, 151 24
+                C163 24, 171 28, 176 36"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round" />
+
+                <path d="M60 22
+                C75 19, 89 18, 105 18
+                C96 14, 87 13, 78 14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round" />
+
+                <path d="M15 36 H34"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round" />
+
+                <path d="M151 36 H178"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round" />
+
+            </svg>
+        </div>
+
+        <span class="brand-name">
+            McQueen Motors
+        </span>
+
+    </a>
+
 </div>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
+<div class="@NavMenuCssClass nav-scrollable">
+
+    <nav class="nav-content">
+
+        <div class="nav-main">
+
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href=""
+                         Match="NavLinkMatch.All">
+
+                    <i class="bi bi-house-fill"></i>
+
+                    <span>Dashboard</span>
+
+                </NavLink>
+            </div>
+
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href="cars">
+
+                    <i class="bi bi-car-front-fill"></i>
+
+                    <span>Biler</span>
+
+                </NavLink>
+            </div>
+
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href="expenses">
+
+                    <i class="bi bi-stack"></i>
+
+                    <span>Omkostninger</span>
+
+                </NavLink>
+            </div>
+
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href="sales">
+
+                    <i class="bi bi-tag-fill"></i>
+
+                    <span>Salg</span>
+
+                </NavLink>
+            </div>
+
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href="report">
+
+                    <i class="bi bi-bar-chart-fill"></i>
+
+                    <span>Rapporter</span>
+
+                </NavLink>
+            </div>
+
+            <AuthorizeView Roles="Admin">
+                <Authorized>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link"
+                                 href="employees/create">
+
+                            <i class="bi bi-person-plus-fill"></i>
+
+                            <span>Opret medarbejder</span>
+
+                        </NavLink>
+                    </div>
+
+                </Authorized>
+            </AuthorizeView>
+
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
+
+        <div class="nav-bottom">
+
+            <button type="button"
+                    class="logout-nav"
+                    @onclick="HandleLogout">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                <span>Log ud</span>
+
+            </button>
+
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
+
     </nav>
+
 </div>
 
 @code {
     private bool collapseNavMenu = true;
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private string? NavMenuCssClass =>
+        collapseNavMenu ? "collapse" : null;
 
-    private void ToggleNavMenu()
+    private async Task HandleLogout()
     {
-        collapseNavMenu = !collapseNavMenu;
+        await AuthService.LogoutAsync();
+
+        NavigationManager.NavigateTo("/login");
     }
 }

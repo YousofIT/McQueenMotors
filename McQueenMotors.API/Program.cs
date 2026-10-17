@@ -1,3 +1,4 @@
+
 using System.Text;
 using McQueenMotors.Application.Interfaces;
 using McQueenMotors.Application.Services;
@@ -112,7 +113,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("ClientPolicy", policy =>
     {
         policy
-            .WithOrigins("https://localhost:7282")
+            .WithOrigins("https://localhost:7097")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -156,6 +157,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRouting();
 app.UseCors("ClientPolicy");
 app.UseStaticFiles();
 

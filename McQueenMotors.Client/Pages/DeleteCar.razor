@@ -1,0 +1,204 @@
+﻿@page "/cars/{Id:int}/delete"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Slet bil - McQueen Motors</PageTitle>
+
+<div class="delete-car-page">
+
+    @if (isLoading)
+    {
+        <div class="delete-card">
+            <h2>Henter bil...</h2>
+            <p>Vent et øjeblik.</p>
+        </div>
+    }
+    else if (car is null)
+    {
+        <div class="delete-card">
+            <h2>Bilen blev ikke fundet</h2>
+            <p>
+                Bilen findes ikke eller er allerede blevet slettet.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoToCars">
+                Tilbage til biler
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+            <button type="button"
+                    class="back-button"
+                    @onclick="GoBack">
+                ← Tilbage til bilen
+            </button>
+
+            <h1>Slet bil</h1>
+        </div>
+
+        <div class="delete-card">
+
+            <div class="warning-icon">
+                !
+            </div>
+
+            <h2>Er du sikker på, at du vil slette bilen?</h2>
+
+            <p class="warning-text">
+                Denne handling kan ikke fortrydes.
+            </p>
+
+            <div class="car-information">
+                <div>
+                    <span>Bil</span>
+                    <strong>
+                        @car.Brand @car.Model
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Årgang</span>
+                    <strong>@car.Year</strong>
+                </div>
+
+                <div>
+                    <span>Nummerplade</span>
+                    <strong>@car.RegistrationNumber</strong>
+                </div>
+
+                <div>
+                    <span>Status</span>
+                    <strong>@GetStatusText()</strong>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="delete-error">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="delete-actions">
+                <button type="button"
+                        class="secondary-button"
+                        disabled="@isDeleting"
+                        @onclick="GoBack">
+                    Annuller
+                </button>
+
+                <button type="button"
+                        class="delete-button"
+                        disabled="@isDeleting"
+                        @onclick="DeleteCarAsync">
+                    @(isDeleting ? "Sletter..." : "Slet bil")
+                </button>
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CarModel? car;
+    private bool isLoading = true;
+    private bool isDeleting;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            car = await CarService.GetByIdAsync(Id);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task DeleteCarAsync()
+    {
+        if (car is null)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        isDeleting = true;
+
+        try
+        {
+            var success =
+                await CarService.DeleteAsync(Id);
+
+            if (!success)
+            {
+                errorMessage =
+                    "Bilen kunne ikke slettes.";
+                return;
+            }
+
+            NavigationManager.NavigateTo("/cars");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+
+    private string GetStatusText()
+    {
+        return car?.Status switch
+        {
+            McQueenMotors.Client.Enums.CarStatus.InPreparation
+                => "Til klargøring",
+
+            McQueenMotors.Client.Enums.CarStatus.InStock
+                => "På lager",
+
+            McQueenMotors.Client.Enums.CarStatus.Reserved
+                => "Reserveret",
+
+            McQueenMotors.Client.Enums.CarStatus.Sold
+                => "Solgt",
+
+            _ => "Ukendt"
+        };
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo(
+            $"/cars/{Id}");
+    }
+
+    private void GoToCars()
+    {
+        NavigationManager.NavigateTo("/cars");
+    }
+}

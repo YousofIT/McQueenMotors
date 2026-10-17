@@ -1,0 +1,253 @@
+.create-car-page {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+    .page-header h1 {
+        margin: 0.7rem 0 0;
+        color: #1f2937;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 0.35rem 0 0;
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+.back-button {
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .back-button:hover {
+        color: #8b6a34;
+    }
+
+.form-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.card-header {
+    margin-bottom: 1.4rem;
+}
+
+    .card-header h2 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .card-header p {
+        margin: 0.3rem 0 0;
+        color: #9ca3af;
+        font-size: 0.85rem;
+    }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 1.5rem;
+}
+
+.price-grid {
+    max-width: 750px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+    .form-field label {
+        color: #374151;
+        font-size: 0.825rem;
+        font-weight: 600;
+    }
+
+.form-control {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #1f2937;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+    .form-control:focus {
+        border-color: #b28a45;
+        box-shadow: 0 0 0 2px rgba(178, 138, 69, 0.12);
+    }
+
+.description-field {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.price-input {
+    position: relative;
+}
+
+    .price-input .form-control {
+        padding-right: 3.2rem;
+    }
+
+    .price-input span {
+        position: absolute;
+        top: 50%;
+        right: 0.8rem;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+.image-placeholder {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border: 1px dashed #cbd0d8;
+    border-radius: 9px;
+    background-color: #fafafa;
+    padding: 1.25rem;
+}
+
+.placeholder-car {
+    width: 120px;
+    height: 78px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background-color: #e5e7eb;
+    color: #9ca3af;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.image-placeholder strong {
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.image-placeholder p {
+    margin: 0.3rem 0 0;
+    color: #9ca3af;
+    font-size: 0.825rem;
+}
+
+.submit-error {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #b42318;
+    font-size: 0.875rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.cancel-button,
+.save-button {
+    min-height: 2.7rem;
+    border-radius: 7px;
+    padding: 0 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-button {
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
+    color: #4b5563;
+}
+
+    .cancel-button:hover {
+        background-color: #f9fafb;
+    }
+
+.save-button {
+    border: none;
+    background-color: #b28a45;
+    color: #ffffff;
+}
+
+    .save-button:hover:not(:disabled) {
+        background-color: #9d793d;
+    }
+
+    .cancel-button:disabled,
+    .save-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+::deep .validation-message {
+    color: #b42318;
+    font-size: 0.78rem;
+}
+
+::deep .invalid {
+    border-color: #dc2626;
+}
+
+@media (max-width: 700px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        padding: 1.15rem;
+    }
+
+    .image-placeholder {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .placeholder-car {
+        width: 100%;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cancel-button,
+    .save-button {
+        width: 100%;
+    }
+}

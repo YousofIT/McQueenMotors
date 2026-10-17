@@ -1,16 +1,65 @@
 ﻿@inherits LayoutComponentBase
+
+@using Microsoft.AspNetCore.Components.Authorization
+
 <div class="page">
-    <div class="sidebar">
+
+    <aside class="sidebar">
         <NavMenu />
-    </div>
+    </aside>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
 
-        <article class="content px-4">
+        <header class="top-row">
+
+            <AuthorizeView>
+
+                <Authorized Context="authContext">
+
+                    <div class="user-area">
+
+                        <div class="user-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <span class="user-role">
+                            @GetRoleName(authContext.User)
+                        </span>
+
+                        <i class="bi bi-chevron-down user-chevron"></i>
+
+                    </div>
+
+                </Authorized>
+
+            </AuthorizeView>
+
+        </header>
+
+        <article class="content">
             @Body
         </article>
+
     </main>
+
 </div>
+
+
+@code {
+
+    private static string GetRoleName(
+        System.Security.Claims.ClaimsPrincipal user)
+    {
+        if (user.IsInRole("Admin"))
+        {
+            return "Administrator";
+        }
+
+        if (user.IsInRole("Employee"))
+        {
+            return "Medarbejder";
+        }
+
+        return "Medarbejder";
+    }
+}

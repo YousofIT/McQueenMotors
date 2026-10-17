@@ -1,0 +1,195 @@
+﻿@page "/login"
+@layout LoginLayout
+
+@using McQueenMotors.Client.Layout
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Log ind - McQueen Motors</PageTitle>
+
+<div class="login-page">
+    <div class="login-card">
+
+        <!-- LOGO -->
+        <div class="login-brand">
+            <div class="brand-car">
+                <svg viewBox="0 0 220 55"
+                     xmlns="http://www.w3.org/2000/svg"
+                     aria-hidden="true">
+
+                    <path d="M24 42
+                    C35 29, 54 25, 75 25
+                    C91 10, 119 7, 145 13
+                    C159 16, 171 22, 181 29
+                    C194 29, 205 34, 211 42"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+
+                    <path d="M75 25
+                    C91 21, 108 20, 128 21
+                    C117 16, 106 15, 96 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round" />
+
+                    <path d="M19 42 H42"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          stroke-linecap="round" />
+
+                    <path d="M181 42 H215"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <div class="brand-name">
+                McQueen Motors
+            </div>
+
+            <div class="brand-slogan">
+                <span>KVALITET</span>
+                <span>•</span>
+                <span>TILLID</span>
+                <span>•</span>
+                <span>BILER</span>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="login-header">
+            <h1>Log ind</h1>
+            <p>Indtast dine oplysninger for at fortsætte</p>
+        </div>
+
+        <EditForm Model="@loginModel"
+                  OnValidSubmit="@HandleLogin">
+
+            <DataAnnotationsValidator />
+
+            <!-- EMAIL -->
+            <div class="form-group">
+                <label for="email">E-mail</label>
+
+                <div class="input-wrapper @(HasLoginError ? "input-error" : "")">
+                    <i class="bi bi-person input-icon"></i>
+
+                    <InputText id="email"
+                               class="login-input"
+                               type="email"
+                               placeholder="Indtast e-mail"
+                               autocomplete="username"
+                               @bind-Value="loginModel.Email" />
+                </div>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <label for="password">Adgangskode</label>
+
+                <div class="input-wrapper @(HasLoginError ? "input-error" : "")">
+                    <i class="bi bi-lock input-icon"></i>
+
+                    <InputText id="password"
+                               class="login-input password-input"
+                               type="@PasswordInputType"
+                               placeholder="Indtast adgangskode"
+                               autocomplete="current-password"
+                               @bind-Value="loginModel.Password" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            title="Vis eller skjul adgangskode"
+                            @onclick="TogglePassword">
+
+                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOGIN ERROR -->
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="login-error">
+                    @errorMessage
+                </div>
+            }
+
+            <!-- BUTTON -->
+            <button type="submit"
+                    class="login-button"
+                    disabled="@isLoading">
+
+                @(isLoading ? "Logger ind..." : "Log ind")
+            </button>
+
+        </EditForm>
+
+        <!-- FOOTER -->
+        <div class="login-footer">
+            <div>McQueen Motors</div>
+            <span>En bedre køreoplevelse</span>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private LoginModel loginModel = new();
+
+    private string? errorMessage;
+    private bool isLoading;
+    private bool showPassword;
+
+    private bool HasLoginError =>
+        !string.IsNullOrWhiteSpace(errorMessage);
+
+    private string PasswordInputType =>
+        showPassword ? "text" : "password";
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private async Task HandleLogin()
+    {
+        errorMessage = null;
+        isLoading = true;
+
+        try
+        {
+            var result = await AuthService.LoginAsync(loginModel);
+
+            if (result is null)
+            {
+                errorMessage = "Forkert e-mail eller adgangskode.";
+                return;
+            }
+
+            NavigationManager.NavigateTo("/");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der opstod en fejl under login. Prøv igen.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

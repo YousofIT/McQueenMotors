@@ -1,3 +1,4 @@
+
 services:
 
   mcqueen-api:
@@ -10,6 +11,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=mcqueen-db,1433;Database=McQueenMotorsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      InitialAdmin__Email: "${MCQUEEN_ADMIN_EMAIL}"
+      InitialAdmin__Password: "${MCQUEEN_ADMIN_PASSWORD}"
+      InitialAdmin__Name: "${MCQUEEN_ADMIN_NAME}"
     depends_on:
       - mcqueen-db
 
@@ -23,6 +27,16 @@ services:
       - "1434:1433"
     volumes:
       - mcqueen-sql-data:/var/opt/mssql
+
+  mcqueen-client:
+    build:
+      context: .
+      dockerfile: McQueenMotors.Client/Dockerfile
+    container_name: mcqueen-client
+    ports:
+      - "8081:80"
+    depends_on:
+      - mcqueen-api
 
 volumes:
   mcqueen-sql-data:

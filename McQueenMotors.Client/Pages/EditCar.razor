@@ -1,0 +1,349 @@
+﻿@page "/cars/{Id:int}/edit"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using McQueenMotors.Client.Enums
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+@inject CarService CarService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Rediger bil - McQueen Motors</PageTitle>
+
+<div class="edit-car-page">
+
+    @if (isLoading)
+    {
+        <div class="state-card">
+            <h2>Henter bil...</h2>
+            <p>Vent et øjeblik.</p>
+        </div>
+    }
+    else if (car is null)
+    {
+        <div class="state-card">
+            <h2>Bilen blev ikke fundet</h2>
+            <p>Bilen findes ikke eller er blevet slettet.</p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoToCars">
+                Tilbage til biler
+            </button>
+        </div>
+    }
+    else if (car.Status == CarStatus.Sold)
+    {
+        <div class="state-card">
+            <h2>Bilen er solgt</h2>
+            <p>
+                En solgt bil kan ikke redigeres fra denne side.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoBack">
+                Tilbage til bilen
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+            <button type="button"
+                    class="back-button"
+                    @onclick="GoBack">
+                ← Tilbage til bilen
+            </button>
+
+            <h1>Rediger bil</h1>
+
+            <p>
+                @car.Brand @car.Model · @car.RegistrationNumber
+            </p>
+        </div>
+
+        <EditForm Model="@model"
+                  OnValidSubmit="@HandleSubmit">
+
+            <DataAnnotationsValidator />
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Biloplysninger</h2>
+                    <p>
+                        Rediger bilens grundlæggende oplysninger.
+                    </p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label>Mærke *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="model.Brand" />
+                        <ValidationMessage For="@(() => model.Brand)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Model *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="model.Model" />
+                        <ValidationMessage For="@(() => model.Model)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Årgang *</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="model.Year" />
+                        <ValidationMessage For="@(() => model.Year)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Nummerplade *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="model.RegistrationNumber" />
+                        <ValidationMessage For="@(() => model.RegistrationNumber)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Stelnummer</label>
+                        <InputText class="form-control"
+                                   @bind-Value="model.Vin" />
+                        <ValidationMessage For="@(() => model.Vin)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Kilometerstand *</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="model.Mileage" />
+                        <ValidationMessage For="@(() => model.Mileage)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Brændstof</label>
+                        <InputSelect class="form-control"
+                                     @bind-Value="model.FuelType">
+                            <option value="@FuelType.Petrol">Benzin</option>
+                            <option value="@FuelType.Diesel">Diesel</option>
+                            <option value="@FuelType.Electric">El</option>
+                            <option value="@FuelType.Hybrid">Hybrid</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Gearkasse</label>
+                        <InputSelect class="form-control"
+                                     @bind-Value="model.Transmission">
+                            <option value="@TransmissionType.Manual">Manuel</option>
+                            <option value="@TransmissionType.Automatic">Automatisk</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Farve *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="model.Color" />
+                        <ValidationMessage For="@(() => model.Color)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Antal døre</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="model.NumberOfDoors" />
+                        <ValidationMessage For="@(() => model.NumberOfDoors)" />
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Pris og status</h2>
+                    <p>
+                        Opdater priser og bilens nuværende status.
+                    </p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label>Købspris *</label>
+
+                        <div class="price-input">
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.PurchasePrice" />
+                            <span>kr.</span>
+                        </div>
+
+                        <ValidationMessage For="@(() => model.PurchasePrice)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Salgspris *</label>
+
+                        <div class="price-input">
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.ListingPrice" />
+                            <span>kr.</span>
+                        </div>
+
+                        <ValidationMessage For="@(() => model.ListingPrice)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Status</label>
+
+                        <InputSelect class="form-control"
+                                     @bind-Value="model.Status">
+                            <option value="@CarStatus.InPreparation">
+                                Til klargøring
+                            </option>
+                            <option value="@CarStatus.InStock">
+                                På lager
+                            </option>
+                        </InputSelect>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Beskrivelse</h2>
+                    <p>
+                        Tilføj eller rediger ekstra information om bilen.
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label>Beskrivelse</label>
+
+                    <InputTextArea class="form-control description-input"
+                                   @bind-Value="model.Description" />
+
+                    <ValidationMessage For="@(() => model.Description)" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="submit-error">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="form-actions">
+                <button type="button"
+                        class="secondary-button"
+                        disabled="@isSaving"
+                        @onclick="GoBack">
+                    Annuller
+                </button>
+
+                <button type="submit"
+                        class="primary-button"
+                        disabled="@isSaving">
+                    @(isSaving ? "Gemmer..." : "Gem ændringer")
+                </button>
+            </div>
+
+        </EditForm>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CarModel? car;
+    private readonly UpdateCarModel model = new();
+
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            car = await CarService.GetByIdAsync(Id);
+
+            if (car is not null)
+            {
+                model.RegistrationNumber = car.RegistrationNumber;
+                model.Vin = car.Vin;
+                model.Brand = car.Brand;
+                model.Model = car.Model;
+                model.Year = car.Year;
+                model.Mileage = car.Mileage;
+                model.FuelType = car.FuelType;
+                model.Transmission = car.Transmission;
+                model.Color = car.Color;
+                model.NumberOfDoors = car.NumberOfDoors;
+                model.PurchasePrice = car.PurchasePrice;
+                model.ListingPrice = car.ListingPrice;
+                model.Status = car.Status;
+                model.Description = car.Description;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (car is null || car.Status == CarStatus.Sold)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        isSaving = true;
+
+        try
+        {
+            var success =
+                await CarService.UpdateAsync(Id, model);
+
+            if (!success)
+            {
+                errorMessage =
+                    "Ændringerne kunne ikke gemmes.";
+                return;
+            }
+
+            NavigationManager.NavigateTo(
+                $"/cars/{Id}");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo(
+            $"/cars/{Id}");
+    }
+
+    private void GoToCars()
+    {
+        NavigationManager.NavigateTo("/cars");
+    }
+}
