@@ -3,171 +3,286 @@
 
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+@using System.Globalization
 
 @inject DashboardService DashboardService
+@inject SaleService SaleService
+@inject ExpenseService ExpenseService
+@inject CarService CarService
 
 <PageTitle>Dashboard - McQueen Motors</PageTitle>
 
 <div class="dashboard">
+
     <div class="dashboard-header">
-        <div>
+
+        <div class="header-text">
             <h1>Dashboard</h1>
-            <p>Velkommen tilbage. Her får du et hurtigt overblik over McQueen Motors.</p>
+            <p>Velkommen tilbage. Her er et overblik over din forretning.</p>
         </div>
 
-        <div class="date-box">
-            <i class="bi bi-calendar3"></i>
-            <span>1. jan. @DateTime.Now.Year – 31. dec. @DateTime.Now.Year</span>
-            <i class="bi bi-chevron-down"></i>
+        <div class="calendar-wrapper">
+
+            <button type="button"
+                    class="calendar-button"
+                    aria-expanded="@calendarOpen"
+                    @onclick="ToggleCalendar">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M7 3v4M17 3v4M3 10h18" />
+                </svg>
+
+                <span>@GetPeriodText()</span>
+
+                <svg class="chevron-icon"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+
+            </button>
+
+            @if (calendarOpen)
+            {
+                <div class="calendar-panel">
+
+                    <div class="calendar-panel-header">
+                        <strong>Vælg periode</strong>
+
+                        <button type="button"
+                                class="close-calendar"
+                                aria-label="Luk kalender"
+                                @onclick="CloseCalendar">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="calendar-fields">
+
+                        <div class="calendar-field">
+                            <label for="date-from">Fra dato</label>
+
+                            <input id="date-from"
+                                   type="date"
+                                   @bind="draftFromDate"
+                                   @bind:format="yyyy-MM-dd" />
+                        </div>
+
+                        <div class="calendar-field">
+                            <label for="date-to">Til dato</label>
+
+                            <input id="date-to"
+                                   type="date"
+                                   @bind="draftToDate"
+                                   @bind:format="yyyy-MM-dd" />
+                        </div>
+
+                    </div>
+
+                    @if (InvalidDateRange)
+                    {
+                        <p class="calendar-error">
+                            Fra-dato må ikke være efter til-dato.
+                        </p>
+                    }
+
+                    <div class="calendar-actions">
+
+                        <button type="button"
+                                class="all-dates-button"
+                                @onclick="ShowAllDates">
+                            Alle datoer
+                        </button>
+
+                        <button type="button"
+                                class="apply-date-button"
+                                disabled="@InvalidDateRange"
+                                @onclick="ApplyDates">
+                            Anvend
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
         </div>
+
     </div>
 
     @if (isLoading)
     {
-        <div class="dashboard-message">
+        <div class="dashboard-card dashboard-message">
             Indlæser dashboard...
         </div>
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger">
+        <div class="dashboard-card dashboard-error" role="alert">
             @errorMessage
         </div>
     }
     else if (dashboard is not null)
     {
+        var filteredSales = sales
+            .Where(x => IsInPeriod(x.SaleDate))
+            .ToList();
+
+        var filteredExpenses = expenses
+            .Where(x => IsInPeriod(x.Date))
+            .ToList();
+
+        var soldCount = filteredSales.Count;
+        var revenue = filteredSales.Sum(x => x.SalePrice);
+        var profit = filteredSales.Sum(x => x.Profit);
+
+        var recentSales = filteredSales
+            .OrderByDescending(x => x.SaleDate)
+            .Take(4)
+            .ToList();
+
+        var recentExpenses = filteredExpenses
+            .OrderByDescending(x => x.Date)
+            .Take(4)
+            .ToList();
+
         <div class="kpi-grid">
-            <div class="dashboard-card kpi-card">
+
+            <section class="dashboard-card kpi-card">
+
                 <div class="kpi-icon sold-icon">
-                    <i class="bi bi-tag-fill"></i>
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M2 4v7l9 9a2 2 0 0 0 3 0l6-6a2 2 0 0 0 0-3l-9-9H4a2 2 0 0 0-2 2Z" />
+                        <circle cx="7.5" cy="7.5" r="1" />
+                    </svg>
                 </div>
 
                 <div class="kpi-content">
                     <span class="kpi-label">Solgte biler</span>
-                    <strong class="kpi-value">@dashboard.TotalSoldCars</strong>
+                    <strong class="kpi-value">@soldCount</strong>
+                    <span class="kpi-description">I den valgte periode</span>
                 </div>
-            </div>
 
-            <div class="dashboard-card kpi-card">
+            </section>
+
+            <section class="dashboard-card kpi-card">
+
                 <div class="kpi-icon revenue-icon">
-                    <i class="bi bi-stack"></i>
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <ellipse cx="12" cy="5" rx="8" ry="3" />
+                        <path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+                        <path d="M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5" />
+                        <path d="M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4" />
+                    </svg>
                 </div>
 
                 <div class="kpi-content">
                     <span class="kpi-label">Omsætning i alt</span>
+
                     <strong class="kpi-value">
-                        @FormatCurrency(dashboard.TotalRevenue)
+                        @FormatCurrency(revenue)
                     </strong>
 
-                    @if (dashboard.TotalSoldCars > 0)
-                    {
-                        <span class="kpi-description">
-                            (@FormatCurrency(dashboard.TotalRevenue / dashboard.TotalSoldCars) pr. bil i gennemsnit)
-                        </span>
-                    }
+                    <span class="kpi-description">
+                        @(soldCount > 0
+                            ? $"{FormatCurrency(revenue / soldCount)} pr. bil i gennemsnit"
+                            : "Ingen salg i perioden")
+                    </span>
                 </div>
-            </div>
 
-            <div class="dashboard-card kpi-card">
+            </section>
+
+            <section class="dashboard-card kpi-card">
+
                 <div class="kpi-icon profit-icon">
-                    <i class="bi bi-bar-chart-fill"></i>
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M4 17l6-6 4 4 6-8" />
+                        <path d="M16 7h4v4" />
+                    </svg>
                 </div>
 
                 <div class="kpi-content">
                     <span class="kpi-label">Fortjeneste i alt</span>
-                    <strong class="kpi-value">
-                        @FormatCurrency(dashboard.TotalProfit)
+
+                    <strong class="kpi-value @(profit < 0 ? "negative-value" : "")">
+                        @FormatCurrency(profit)
                     </strong>
 
-                    @if (dashboard.TotalSoldCars > 0)
-                    {
-                        <span class="kpi-description">
-                            (@FormatCurrency(dashboard.TotalProfit / dashboard.TotalSoldCars) pr. bil i gennemsnit)
-                        </span>
-                    }
+                    <span class="kpi-description">
+                        @(soldCount > 0
+                            ? $"{FormatCurrency(profit / soldCount)} pr. bil i gennemsnit"
+                            : "Ingen salg i perioden")
+                    </span>
                 </div>
-            </div>
+
+            </section>
+
         </div>
 
         <div class="overview-grid">
+
             <section class="dashboard-card chart-card">
-                <div class="card-heading">
-                    <h2>Solgte biler (seneste 6 måneder)</h2>
-                </div>
-
-                @if (!dashboard.MonthlySales.Any())
-                {
-                    <div class="empty-state">
-                        Ingen salgsdata endnu.
-                    </div>
-                }
-                else
-                {
-                    <div class="bar-chart">
-                        <div class="chart-y-axis">
-                            <span>10</span>
-                            <span>8</span>
-                            <span>6</span>
-                            <span>4</span>
-                            <span>2</span>
-                            <span>0</span>
-                        </div>
-
-                        <div class="chart-area">
-                            <div class="grid-lines">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-
-                            <div class="bars">
-                                @foreach (var sale in dashboard.MonthlySales)
-                                {
-                                    <div class="bar-column">
-                                        <div class="bar-value">
-                                            @sale.NumberOfSales
-                                        </div>
-
-                                        <div class="bar-track">
-                                            <div class="bar"
-                                                 style="height: @GetBarHeight(sale.NumberOfSales)">
-                                            </div>
-                                        </div>
-
-                                        <span class="bar-label">
-                                            @GetMonthName(sale.Month)
-                                        </span>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                }
+                <EmployeeSalesChart Sales="@filteredSales"
+                                    EndMonth="@toDate" />
             </section>
 
             <section class="dashboard-card stock-card">
+
                 <div class="card-heading">
-                    <h2>Biler i alt</h2>
+                    <h2>Lagerstatus</h2>
+                    <p>Lige nu – uafhængigt af datofilteret</p>
                 </div>
 
                 <div class="stock-content">
-                    <div class="donut-chart" style="@GetDonutStyle()">
+
+                    <div class="donut-chart"
+                         style="@GetDonutStyle()">
+
                         <div class="donut-center">
                             <strong>@GetTotalActiveCars()</strong>
-                            <span>biler i alt</span>
+                            <span>aktive biler</span>
                         </div>
+
                     </div>
 
                     <div class="stock-legend">
+
                         <div class="legend-row">
                             <span class="legend-indicator in-stock"></span>
 
                             <div class="legend-text">
                                 <span>Biler på lager</span>
-                                <small>(@GetPercentage(dashboard.InStockCars)%)</small>
+                                <small>@GetPercentage(dashboard.InStockCars)%</small>
                             </div>
 
                             <strong>@dashboard.InStockCars</strong>
@@ -177,38 +292,45 @@
                             <span class="legend-indicator preparation"></span>
 
                             <div class="legend-text">
-                                <span>Biler til klargøring</span>
-                                <small>(@GetPercentage(dashboard.InPreparationCars)%)</small>
+                                <span>Til klargøring</span>
+                                <small>@GetPercentage(dashboard.InPreparationCars)%</small>
                             </div>
 
                             <strong>@dashboard.InPreparationCars</strong>
                         </div>
+
                     </div>
+
                 </div>
+
             </section>
+
         </div>
 
         <div class="activity-grid">
+
             <section class="dashboard-card activity-card">
+
                 <div class="activity-heading">
                     <h2>Seneste solgte biler</h2>
 
                     <a href="/sales">
-                        Se alle salg
-                        <i class="bi bi-arrow-right"></i>
+                        Se alle salg <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
-                @if (!dashboard.RecentSales.Any())
+                @if (recentSales.Count == 0)
                 {
                     <div class="empty-state">
-                        Der er endnu ingen registrerede salg.
+                        Ingen salg i perioden.
                     </div>
                 }
                 else
                 {
                     <div class="table-responsive">
+
                         <table class="dashboard-table">
+
                             <thead>
                                 <tr>
                                     <th>Dato</th>
@@ -219,41 +341,55 @@
                             </thead>
 
                             <tbody>
-                                @foreach (var sale in dashboard.RecentSales)
+                                @foreach (var sale in recentSales)
                                 {
                                     <tr>
-                                        <td>@sale.SaleDate.ToString("dd. MMM yyyy")</td>
-                                        <td>@sale.CarName</td>
-                                        <td>@FormatCurrency(sale.SalePrice)</td>
-                                        <td>@FormatCurrency(sale.Profit)</td>
+                                        <td>@FormatDate(sale.SaleDate)</td>
+
+                                        <td class="car-name">
+                                            @GetCarName(sale.CarId)
+                                        </td>
+
+                                        <td class="money-cell">
+                                            @FormatCurrency(sale.SalePrice)
+                                        </td>
+
+                                        <td class="profit-cell @(sale.Profit < 0 ? "negative" : "positive")">
+                                            @FormatCurrency(sale.Profit)
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
+
                         </table>
+
                     </div>
                 }
+
             </section>
 
             <section class="dashboard-card activity-card">
+
                 <div class="activity-heading">
                     <h2>Seneste omkostninger</h2>
 
                     <a href="/expenses">
-                        Se alle omkostninger
-                        <i class="bi bi-arrow-right"></i>
+                        Se alle omkostninger <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
-                @if (!dashboard.RecentExpenses.Any())
+                @if (recentExpenses.Count == 0)
                 {
                     <div class="empty-state">
-                        Der er endnu ingen registrerede omkostninger.
+                        Ingen omkostninger i perioden.
                     </div>
                 }
                 else
                 {
                     <div class="table-responsive">
+
                         <table class="dashboard-table">
+
                             <thead>
                                 <tr>
                                     <th>Dato</th>
@@ -264,34 +400,76 @@
                             </thead>
 
                             <tbody>
-                                @foreach (var expense in dashboard.RecentExpenses)
+                                @foreach (var expense in recentExpenses)
                                 {
                                     <tr>
-                                        <td>@expense.Date.ToString("dd. MMM yyyy")</td>
-                                        <td>@expense.CarName</td>
+                                        <td>@FormatDate(expense.Date)</td>
+
+                                        <td class="car-name">
+                                            @GetCarName(expense.CarId)
+                                        </td>
+
                                         <td>@expense.Type</td>
-                                        <td>@FormatCurrency(expense.Amount)</td>
+
+                                        <td class="expense-amount">
+                                            @FormatCurrency(expense.Amount)
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
+
                         </table>
+
                     </div>
                 }
+
             </section>
+
         </div>
     }
+
 </div>
 
 @code {
+
+    private static readonly CultureInfo DanishCulture =
+        CultureInfo.GetCultureInfo("da-DK");
+
     private DashboardModel? dashboard;
+
+    private List<SaleModel> sales = new();
+    private List<ExpenseModel> expenses = new();
+
+    private readonly Dictionary<int, CarModel> carsById = new();
+
     private bool isLoading = true;
     private string? errorMessage;
+
+    private DateTime? fromDate =
+        new DateTime(DateTime.Today.Year, 1, 1);
+
+    private DateTime? toDate =
+        new DateTime(DateTime.Today.Year, 12, 31);
+
+    private DateTime? draftFromDate;
+    private DateTime? draftToDate;
+    private bool calendarOpen;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             dashboard = await DashboardService.GetDashboardAsync();
+
+            sales = (await SaleService.GetAllAsync()).ToList();
+            expenses = (await ExpenseService.GetAllAsync()).ToList();
+
+            var cars = await CarService.GetAllAsync();
+
+            foreach (var car in cars)
+            {
+                carsById[car.Id] = car;
+            }
 
             if (dashboard is null)
             {
@@ -300,7 +478,8 @@
         }
         catch (HttpRequestException)
         {
-            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
         }
         finally
         {
@@ -308,9 +487,80 @@
         }
     }
 
-    private string FormatCurrency(decimal amount)
+    private void ToggleCalendar()
     {
-        return $"{amount:N0} kr.";
+        if (calendarOpen)
+        {
+            calendarOpen = false;
+            return;
+        }
+
+        draftFromDate = fromDate;
+        draftToDate = toDate;
+        calendarOpen = true;
+    }
+
+    private void CloseCalendar()
+    {
+        calendarOpen = false;
+    }
+
+    private bool InvalidDateRange =>
+        draftFromDate.HasValue &&
+        draftToDate.HasValue &&
+        draftFromDate.Value.Date > draftToDate.Value.Date;
+
+    private void ApplyDates()
+    {
+        if (InvalidDateRange)
+        {
+            return;
+        }
+
+        fromDate = draftFromDate;
+        toDate = draftToDate;
+        calendarOpen = false;
+    }
+
+    private void ShowAllDates()
+    {
+        fromDate = null;
+        toDate = null;
+        calendarOpen = false;
+    }
+
+    private string GetPeriodText()
+    {
+        if (!fromDate.HasValue && !toDate.HasValue)
+        {
+            return "Alle datoer";
+        }
+
+        if (!fromDate.HasValue)
+        {
+            return $"Til {FormatShortDate(toDate!.Value)}";
+        }
+
+        if (!toDate.HasValue)
+        {
+            return $"Fra {FormatShortDate(fromDate.Value)}";
+        }
+
+        return $"{FormatShortDate(fromDate.Value)} – {FormatShortDate(toDate.Value)}";
+    }
+
+    private static string FormatShortDate(DateTime date)
+    {
+        return date.ToString("dd.MM.yyyy", DanishCulture);
+    }
+
+    private bool IsInPeriod(DateTime date)
+    {
+        return (!fromDate.HasValue ||
+                date.Date >= fromDate.Value.Date)
+            &&
+               (!toDate.HasValue ||
+                date.Date <= toDate.Value.Date);
     }
 
     private int GetTotalActiveCars()
@@ -323,7 +573,7 @@
         return dashboard.InStockCars + dashboard.InPreparationCars;
     }
 
-    private int GetPercentage(int amount)
+    private int GetPercentage(int count)
     {
         var total = GetTotalActiveCars();
 
@@ -332,7 +582,7 @@
             return 0;
         }
 
-        return (int)Math.Round(amount / (double)total * 100);
+        return (int)Math.Round(count * 100.0 / total);
     }
 
     private string GetDonutStyle()
@@ -341,56 +591,33 @@
 
         if (dashboard is null || total == 0)
         {
-            return "--stock-percentage: 0%;";
+            return "--stock-percentage: 0%; --stock-blue: #e2e8f0; --stock-gold: #e2e8f0;";
         }
 
-        var percentage = dashboard.InStockCars / (double)total * 100;
+        var percentage = dashboard.InStockCars * 100.0 / total;
 
-        var percentageText = percentage.ToString(
-            System.Globalization.CultureInfo.InvariantCulture);
-
-        return $"--stock-percentage: {percentageText}%;";
+        return "--stock-percentage: " +
+               percentage.ToString("0.##", CultureInfo.InvariantCulture) +
+               "%; --stock-blue: #287cf4; --stock-gold: #ffc443;";
     }
 
-    private string GetBarHeight(int numberOfSales)
+    private string GetCarName(int carId)
     {
-        if (dashboard is null)
+        if (carsById.TryGetValue(carId, out var car))
         {
-            return "0%";
+            return $"{car.Brand} {car.Model}";
         }
 
-        var sales = dashboard.MonthlySales.ToList();
-
-        if (sales.Count == 0)
-        {
-            return "0%";
-        }
-
-        var maxValue = Math.Max(10, sales.Max(x => x.NumberOfSales));
-        var percentage = numberOfSales / (double)maxValue * 100;
-
-        return percentage.ToString(
-            "0.##",
-            System.Globalization.CultureInfo.InvariantCulture) + "%";
+        return $"Bil #{carId}";
     }
 
-    private string GetMonthName(int month)
+    private static string FormatCurrency(decimal amount)
     {
-        return month switch
-        {
-            1 => "Jan",
-            2 => "Feb",
-            3 => "Mar",
-            4 => "Apr",
-            5 => "Maj",
-            6 => "Jun",
-            7 => "Jul",
-            8 => "Aug",
-            9 => "Sep",
-            10 => "Okt",
-            11 => "Nov",
-            12 => "Dec",
-            _ => string.Empty
-        };
+        return amount.ToString("N0", DanishCulture) + " kr.";
+    }
+
+    private static string FormatDate(DateTime date)
+    {
+        return date.ToString("dd. MMM yyyy", DanishCulture);
     }
 }

@@ -1,17 +1,18 @@
 @page "/employees/create"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+
 @inject AuthService AuthService
 
 <PageTitle>Opret medarbejder - McQueen Motors</PageTitle>
 
 <div class="employee-page">
+
     <div class="employee-header">
-        <div>
-            <h1>Opret medarbejder</h1>
-            <p>Opret en ny medarbejder med adgang til McQueen Motors.</p>
-        </div>
+        <h1>Opret medarbejder</h1>
+        <p>Opret en ny medarbejder med adgang til McQueen Motors.</p>
     </div>
 
     <div class="employee-card">
@@ -30,17 +31,42 @@
             </div>
         }
 
-        <EditForm Model="@model" OnValidSubmit="HandleCreateEmployee">
+        <div class="employee-number-info">
+            Medarbejdernummer tildeles automatisk af systemet.
+        </div>
+
+        <EditForm Model="@model"
+                  OnValidSubmit="HandleCreateEmployee"
+                  autocomplete="off">
+
             <DataAnnotationsValidator />
 
-            <div class="form-group">
-                <label for="name">Navn</label>
+            <div class="form-row">
 
-                <InputText id="name"
-                           class="form-control"
-                           @bind-Value="model.Name" />
+                <div class="form-group">
+                    <label for="name">Navn</label>
 
-                <ValidationMessage For="@(() => model.Name)" />
+                    <InputText id="name"
+                               class="form-control"
+                               autocomplete="off"
+                               placeholder="Indtast fulde navn"
+                               @bind-Value="model.Name" />
+
+                    <ValidationMessage For="@(() => model.Name)" />
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Brugernavn</label>
+
+                    <InputText id="username"
+                               class="form-control"
+                               autocomplete="off"
+                               placeholder="F.eks. Hassan123"
+                               @bind-Value="model.UserName" />
+
+                    <ValidationMessage For="@(() => model.UserName)" />
+                </div>
+
             </div>
 
             <div class="form-group">
@@ -49,6 +75,8 @@
                 <InputText id="email"
                            class="form-control"
                            type="email"
+                           autocomplete="off"
+                           placeholder="navn@eksempel.dk"
                            @bind-Value="model.Email" />
 
                 <ValidationMessage For="@(() => model.Email)" />
@@ -60,21 +88,87 @@
                 <InputText id="password"
                            class="form-control"
                            type="password"
+                           autocomplete="new-password"
+                           placeholder="Indtast adgangskode"
+                           aria-describedby="password-requirements"
                            @bind-Value="model.Password" />
 
                 <ValidationMessage For="@(() => model.Password)" />
+
+                <div id="password-requirements"
+                     class="password-requirements">
+
+                    <div class="requirements-header">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <rect x="5" y="10"
+                                  width="14" height="11"
+                                  rx="2" />
+
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                        </svg>
+
+                        <strong>Krav til adgangskode</strong>
+                    </div>
+
+                    <div class="requirements-grid">
+
+                        <div class="requirement-item">
+                            <span class="requirement-dot"></span>
+                            <span>Mindst 6 tegn</span>
+                        </div>
+
+                        <div class="requirement-item">
+                            <span class="requirement-dot"></span>
+                            <span>Mindst ét stort bogstav (A–Å)</span>
+                        </div>
+
+                        <div class="requirement-item">
+                            <span class="requirement-dot"></span>
+                            <span>Mindst ét lille bogstav (a–å)</span>
+                        </div>
+
+                        <div class="requirement-item">
+                            <span class="requirement-dot"></span>
+                            <span>Mindst ét tal (0–9)</span>
+                        </div>
+
+                    </div>
+
+                    <p class="requirements-note">
+                        Specialtegn er valgfrie.
+                    </p>
+
+                </div>
+
             </div>
 
             <div class="form-actions">
+
                 <button type="submit"
-                        class="btn btn-primary"
+                        class="create-button"
                         disabled="@isSubmitting">
-                    @(isSubmitting ? "Opretter..." : "Opret medarbejder")
+
+                    @(isSubmitting
+                        ? "Opretter..."
+                        : "Opret medarbejder")
+
                 </button>
+
             </div>
+
         </EditForm>
 
     </div>
+
 </div>
 
 @code {
@@ -86,6 +180,9 @@
 
     private async Task HandleCreateEmployee()
     {
+        if (isSubmitting)
+            return;
+
         isSubmitting = true;
         isCreated = false;
         errorMessage = null;
@@ -94,18 +191,23 @@
         {
             var success = await AuthService.CreateEmployeeAsync(model);
 
-            if (!success)
+            if (success)
             {
-                errorMessage = "Medarbejderen kunne ikke oprettes.";
-                return;
+                isCreated = true;
+                model = new CreateEmployeeModel();
             }
-
-            isCreated = true;
-            model = new CreateEmployeeModel();
+            else
+            {
+                errorMessage =
+                    "Medarbejderen kunne ikke oprettes. " +
+                    "Kontrollér adgangskoden og oplysningerne. " +
+                    "Brugernavn eller e-mail kan allerede være i brug.";
+            }
         }
         catch (HttpRequestException)
         {
-            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
         }
         finally
         {

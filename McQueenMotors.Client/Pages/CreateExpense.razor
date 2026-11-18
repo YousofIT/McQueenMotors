@@ -1,10 +1,14 @@
 ﻿@page "/cars/{CarId:int}/expenses/create"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using McQueenMotors.Client.Enums
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+
 @inject ExpenseService ExpenseService
 @inject CarService CarService
 @inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
 
 <PageTitle>Registrer omkostning - McQueen Motors</PageTitle>
 
@@ -20,9 +24,9 @@
     else if (car is null)
     {
         <div class="state-card">
-            <h2>Bilen blev ikke fundet</h2>
+            <h2>Bilen kunne ikke hentes</h2>
             <p>
-                Bilen findes ikke eller er blevet slettet.
+                @(errorMessage ?? "Bilen findes ikke eller er blevet slettet.")
             </p>
 
             <button type="button"
@@ -32,120 +36,310 @@
             </button>
         </div>
     }
+    else if (car.Status == CarStatus.Sold)
+    {
+        <div class="state-card">
+            <h2>Bilen er allerede solgt</h2>
+            <p>
+                Der kan ikke registreres flere omkostninger
+                på en solgt bil.
+            </p>
+
+            <button type="button"
+                    class="secondary-button"
+                    @onclick="GoBack">
+                Tilbage til bilen
+            </button>
+        </div>
+    }
     else
     {
         <div class="page-header">
+            <h1>Registrer omkostning</h1>
+            <p>Biler / Se bil / Registrer omkostning</p>
+        </div>
+
+        <div class="page-toolbar">
             <button type="button"
                     class="back-button"
                     @onclick="GoBack">
                 ← Tilbage til bilen
             </button>
-
-            <h1>Registrer omkostning</h1>
-
-            <p>
-                @car.Brand @car.Model · @car.RegistrationNumber
-            </p>
         </div>
 
-        <EditForm Model="@model"
-                  OnValidSubmit="@HandleSubmit">
+        <div class="expense-layout">
 
-            <DataAnnotationsValidator />
+            <!-- VENSTRE SIDE: BILOPLYSNINGER -->
 
-            <div class="form-card">
+            <div class="car-card">
 
-                <div class="card-header">
-                    <h2>Omkostningsoplysninger</h2>
-                    <p>
-                        Registrer en udgift, der er knyttet til bilen.
-                    </p>
+                <h2 class="section-title">Biloplysninger</h2>
+
+                <div class="car-photo">
+
+                    @if (string.IsNullOrWhiteSpace(car.ImagePath))
+                    {
+                        <div class="car-placeholder">
+                            Intet billede uploadet
+                        </div>
+                    }
+                    else
+                    {
+                        <img src="@GetImageUrl(car.ImagePath)"
+                             alt="@($"{car.Brand} {car.Model}")"
+                             class="car-image" />
+                    }
+
                 </div>
 
-                <div class="form-grid">
+                <h3 class="car-name">
+                    @car.Brand @car.Model
+                </h3>
+
+                <div class="car-tags">
+
+                    <span>@car.RegistrationNumber</span>
+                    <span>@car.Year</span>
+                    <span>@GetFuelTypeText(car.FuelType)</span>
+                    <span>@GetTransmissionText(car.Transmission)</span>
+
+                    @if (!string.IsNullOrWhiteSpace(car.Color))
+                    {
+                        <span>@car.Color</span>
+                    }
+
+                </div>
+
+                <div class="car-info">
+
+                    <div class="info-row">
+                        <span>Kilometerstand</span>
+                        <strong>@car.Mileage.ToString("N0") km</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Status</span>
+
+                        <span class="status-badge @GetStatusClass(car.Status)">
+                            @GetStatusText(car.Status)
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Købspris</span>
+                        <strong>@FormatPrice(car.PurchasePrice)</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Registrerede omkostninger</span>
+
+                        <strong>
+                            @FormatPrice(car.TotalCost - car.PurchasePrice)
+                        </strong>
+                    </div>
+
+                    <div class="info-row total-row">
+                        <span>Samlet kostpris</span>
+                        <strong>@FormatPrice(car.TotalCost)</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Annonceret salgspris</span>
+                        <strong>@FormatPrice(car.ListingPrice)</strong>
+                    </div>
+
+                    <div class="info-row description-row">
+                        <span>Beskrivelse</span>
+
+                        <p>
+                            @(string.IsNullOrWhiteSpace(car.Description)
+                                ? "Ingen beskrivelse"
+                                : car.Description)
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- HØJRE SIDE: OMKOSTNING -->
+
+            <EditForm Model="@model"
+                      OnValidSubmit="@HandleSubmit"
+                      class="expense-form">
+
+                <DataAnnotationsValidator />
+
+                <div class="form-card">
+
+                    <h2 class="section-title">
+                        Omkostningsoplysninger
+                    </h2>
 
                     <div class="form-field">
-                        <label>Type *</label>
 
-                        <InputText class="form-control"
-                                   @bind-Value="model.Type"
-                                   placeholder="F.eks. reparation, service eller klargøring" />
+                        <label for="expense-type">
+                            Type
+                            <span class="required">*</span>
+                        </label>
+
+                        <InputText id="expense-type"
+                                   class="form-control"
+                                   placeholder="F.eks. reparation, service eller klargøring"
+                                   @bind-Value="model.Type" />
 
                         <ValidationMessage For="@(() => model.Type)" />
+
                     </div>
 
                     <div class="form-field">
-                        <label>Beløb *</label>
+
+                        <label for="expense-amount">
+                            Beløb
+                            <span class="required">*</span>
+                        </label>
 
                         <div class="price-input">
-                            <InputNumber class="form-control"
+
+                            <InputNumber id="expense-amount"
+                                         class="form-control"
                                          @bind-Value="model.Amount" />
+
                             <span>kr.</span>
+
                         </div>
 
                         <ValidationMessage For="@(() => model.Amount)" />
+
                     </div>
 
                     <div class="form-field">
-                        <label>Dato *</label>
 
-                        <InputDate class="form-control"
+                        <label for="expense-date">
+                            Dato
+                            <span class="required">*</span>
+                        </label>
+
+                        <InputDate id="expense-date"
+                                   class="form-control"
                                    @bind-Value="model.Date" />
 
                         <ValidationMessage For="@(() => model.Date)" />
+
                     </div>
 
                     <div class="form-field">
-                        <label>Leverandør</label>
 
-                        <InputText class="form-control"
-                                   @bind-Value="model.Supplier"
-                                   placeholder="Valgfrit" />
+                        <label for="expense-supplier">
+                            Leverandør (valgfri)
+                        </label>
+
+                        <InputText id="expense-supplier"
+                                   class="form-control"
+                                   placeholder="Indtast leverandør"
+                                   @bind-Value="model.Supplier" />
 
                         <ValidationMessage For="@(() => model.Supplier)" />
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="expense-description">
+                            Beskrivelse (valgfri)
+                        </label>
+
+                        <InputTextArea id="expense-description"
+                                       class="form-control description-input"
+                                       placeholder="Skriv en note om omkostningen..."
+                                       @bind-Value="model.Description" />
+
+                        <ValidationMessage For="@(() => model.Description)" />
+
+                    </div>
+
+                    <!-- BEREGNET KOSTPRIS -->
+
+                    <div class="result-box">
+
+                        <h3>Prisoverblik</h3>
+
+                        <div class="result-row">
+                            <span>Nuværende kostpris</span>
+
+                            <strong>
+                                @FormatPrice(car.TotalCost)
+                            </strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Ny omkostning</span>
+
+                            <strong>
+                                @FormatPrice(model.Amount)
+                            </strong>
+                        </div>
+
+                        <div class="result-row total-result">
+                            <span>Ny samlet kostpris</span>
+
+                            <strong>
+                                @FormatPrice(car.TotalCost + model.Amount)
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- INFORMATION -->
+
+                    <div class="expense-notice">
+
+                        <span class="notice-icon">i</span>
+
+                        <p>
+                            Når omkostningen registreres, bliver beløbet
+                            automatisk lagt til bilens samlede kostpris.
+                            Det påvirker også bilens forventede fortjeneste.
+                        </p>
+
+                    </div>
+
+                    <!-- FEJLBESKED -->
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="submit-error" role="alert">
+                            @errorMessage
+                        </div>
+                    }
+
+                    <!-- KNAPPER -->
+
+                    <div class="form-actions">
+
+                        <button type="button"
+                                class="secondary-button"
+                                disabled="@isSaving"
+                                @onclick="GoBack">
+                            Annuller
+                        </button>
+
+                        <button type="submit"
+                                class="primary-button"
+                                disabled="@isSaving">
+
+                            @(isSaving
+                                ? "Registrerer..."
+                                : "Registrer omkostning")
+
+                        </button>
+
                     </div>
 
                 </div>
 
-                <div class="form-field description-section">
-                    <label>Beskrivelse</label>
+            </EditForm>
 
-                    <InputTextArea class="form-control description-field"
-                                   @bind-Value="model.Description"
-                                   placeholder="Valgfri note om omkostningen" />
-
-                    <ValidationMessage For="@(() => model.Description)" />
-                </div>
-
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(errorMessage))
-            {
-                <div class="submit-error">
-                    @errorMessage
-                </div>
-            }
-
-            <div class="form-actions">
-
-                <button type="button"
-                        class="secondary-button"
-                        disabled="@isSaving"
-                        @onclick="GoBack">
-                    Annuller
-                </button>
-
-                <button type="submit"
-                        class="primary-button"
-                        disabled="@isSaving">
-                    @(isSaving
-                        ? "Registrerer..."
-                        : "Registrer omkostning")
-                </button>
-
-            </div>
-
-        </EditForm>
+        </div>
     }
 
 </div>
@@ -166,6 +360,7 @@
     {
         isLoading = true;
         errorMessage = null;
+        car = null;
 
         try
         {
@@ -189,6 +384,11 @@
 
     private async Task HandleSubmit()
     {
+        if (car is null || car.Status == CarStatus.Sold)
+        {
+            return;
+        }
+
         errorMessage = null;
         isSaving = true;
 
@@ -196,8 +396,7 @@
         {
             model.CarId = CarId;
 
-            var success =
-                await ExpenseService.CreateAsync(model);
+            var success = await ExpenseService.CreateAsync(model);
 
             if (!success)
             {
@@ -207,13 +406,12 @@
                 return;
             }
 
-            NavigationManager.NavigateTo(
-                $"/cars/{CarId}");
+            NavigationManager.NavigateTo($"/cars/{CarId}");
         }
         catch (HttpRequestException)
         {
             errorMessage =
-                "Der kunne ikke oprettes forbindelse til serveren.";
+                "Der opstod en forbindelsesfejl. Kontroller bilen, før du prøver igen.";
         }
         finally
         {
@@ -221,10 +419,77 @@
         }
     }
 
+    private string GetImageUrl(string imagePath)
+    {
+        if (imagePath.StartsWith(
+            "http",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return imagePath;
+        }
+
+        return new Uri(
+            HttpClient.BaseAddress!,
+            imagePath.TrimStart('/')).ToString();
+    }
+
+    private static string FormatPrice(decimal price)
+    {
+        return price.ToString(
+            "N0",
+            new System.Globalization.CultureInfo("da-DK")) + " kr.";
+    }
+
+    private static string GetStatusText(CarStatus status)
+    {
+        return status switch
+        {
+            CarStatus.InPreparation => "Til klargøring",
+            CarStatus.InStock => "På lager",
+            CarStatus.Reserved => "Reserveret",
+            CarStatus.Sold => "Solgt",
+            _ => status.ToString()
+        };
+    }
+
+    private static string GetStatusClass(CarStatus status)
+    {
+        return status switch
+        {
+            CarStatus.InPreparation => "status-preparation",
+            CarStatus.InStock => "status-stock",
+            CarStatus.Reserved => "status-reserved",
+            CarStatus.Sold => "status-sold",
+            _ => string.Empty
+        };
+    }
+
+    private static string GetFuelTypeText(FuelType fuelType)
+    {
+        return fuelType switch
+        {
+            FuelType.Petrol => "Benzin",
+            FuelType.Diesel => "Diesel",
+            FuelType.Electric => "El",
+            FuelType.Hybrid => "Hybrid",
+            _ => fuelType.ToString()
+        };
+    }
+
+    private static string GetTransmissionText(
+        TransmissionType transmission)
+    {
+        return transmission switch
+        {
+            TransmissionType.Manual => "Manuel",
+            TransmissionType.Automatic => "Automatisk",
+            _ => transmission.ToString()
+        };
+    }
+
     private void GoBack()
     {
-        NavigationManager.NavigateTo(
-            $"/cars/{CarId}");
+        NavigationManager.NavigateTo($"/cars/{CarId}");
     }
 
     private void GoBackToCars()

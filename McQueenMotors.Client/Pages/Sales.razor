@@ -3,19 +3,122 @@
 
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+@using System.Globalization
 
 @inject SaleService SaleService
 @inject CarService CarService
 @inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
 
 <PageTitle>Salg - McQueen Motors</PageTitle>
 
 <div class="sales-page">
+
+    <!-- Overskrift og kalender -->
+
     <div class="sales-header">
-        <div>
+
+        <div class="header-text">
             <h1>Salg</h1>
             <p>Overblik over registrerede bilsalg.</p>
         </div>
+
+        <div class="calendar-wrapper">
+
+            <button type="button"
+                    class="calendar-button"
+                    aria-expanded="@calendarOpen"
+                    @onclick="ToggleCalendar">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M7 3v4M17 3v4M3 10h18" />
+                </svg>
+
+                <span>@GetPeriodText()</span>
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+
+            </button>
+
+            @if (calendarOpen)
+            {
+                <div class="calendar-panel">
+
+                    <div class="calendar-panel-header">
+                        <strong>Vælg periode</strong>
+
+                        <button type="button"
+                                class="close-calendar"
+                                aria-label="Luk kalender"
+                                @onclick="CloseCalendar">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="calendar-fields">
+
+                        <div class="calendar-field">
+                            <label for="sale-from">Fra dato</label>
+
+                            <input id="sale-from"
+                                   type="date"
+                                   @bind="draftFromDate"
+                                   @bind:format="yyyy-MM-dd" />
+                        </div>
+
+                        <div class="calendar-field">
+                            <label for="sale-to">Til dato</label>
+
+                            <input id="sale-to"
+                                   type="date"
+                                   @bind="draftToDate"
+                                   @bind:format="yyyy-MM-dd" />
+                        </div>
+
+                    </div>
+
+                    @if (InvalidDateRange)
+                    {
+                        <p class="calendar-error">
+                            Fra-dato må ikke være efter til-dato.
+                        </p>
+                    }
+
+                    <div class="calendar-actions">
+
+                        <button type="button"
+                                class="all-dates-button"
+                                @onclick="ShowAllDates">
+                            Alle datoer
+                        </button>
+
+                        <button type="button"
+                                class="apply-date-button"
+                                disabled="@InvalidDateRange"
+                                @onclick="ApplyDates">
+                            Anvend
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
     </div>
 
     @if (isLoading)
@@ -26,39 +129,255 @@
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger">
+        <div class="sales-card error-message">
             @errorMessage
         </div>
     }
     else
     {
+        var periodSales = GetPeriodSales();
+        var filteredSales = GetFilteredSales();
+
+        var totalRevenue = periodSales.Sum(x => x.Sale.SalePrice);
+        var totalCost = periodSales.Sum(x => GetCostPrice(x.Sale));
+        var totalProfit = periodSales.Sum(x => x.Sale.Profit);
+
+        var totalPages = Math.Max(
+            1,
+            (filteredSales.Count + PageSize - 1) / PageSize);
+
+        var activePage = Math.Min(currentPage, totalPages);
+
+        var visibleSales = filteredSales
+            .Skip((activePage - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+
+        var firstItem = filteredSales.Count == 0
+            ? 0
+            : (activePage - 1) * PageSize + 1;
+
+        var lastItem = firstItem + visibleSales.Count - 1;
+
+        <!-- Nøgletal -->
+
         <div class="summary-grid">
-            <div class="sales-card summary-card">
-                <span>Antal salg</span>
-                <strong>@sales.Count</strong>
-            </div>
+
+            <!-- Antal salg -->
 
             <div class="sales-card summary-card">
-                <span>Samlet omsætning</span>
-                <strong>
-                    @FormatCurrency(sales.Sum(x => x.Sale.SalePrice))
-                </strong>
+
+                <div class="summary-icon cars-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M5 11 7 6h10l2 5" />
+                        <path d="M4 11h16v7H4z" />
+                        <circle cx="7" cy="18" r="1" />
+                        <circle cx="17" cy="18" r="1" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+                    <span>Solgte biler</span>
+
+                    <strong>
+                        @periodSales.Count
+                    </strong>
+
+                    <small>Registrerede salg</small>
+                </div>
+
             </div>
 
+            <!-- Omsætning -->
+
             <div class="sales-card summary-card">
-                <span>Samlet fortjeneste</span>
-                <strong>
-                    @FormatCurrency(sales.Sum(x => x.Sale.Profit))
-                </strong>
+
+                <div class="summary-icon revenue-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <ellipse cx="12" cy="5" rx="8" ry="3" />
+                        <path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+                        <path d="M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5" />
+                        <path d="M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+                    <span>Omsætning i alt</span>
+
+                    <strong class="revenue-value">
+                        @FormatCurrency(totalRevenue)
+                    </strong>
+
+                    <small>Samlede salgspriser</small>
+                </div>
+
             </div>
+
+            <!-- Kostpris -->
+
+            <div class="sales-card summary-card">
+
+                <div class="summary-icon cost-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="M3 10h18" />
+                        <path d="M7 15h4" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+                    <span>Samlet kostpris</span>
+
+                    <strong class="cost-value">
+                        @FormatCurrency(totalCost)
+                    </strong>
+
+                    <small>Indkøb + omkostninger ved salg</small>
+                </div>
+
+            </div>
+
+            <!-- Fortjeneste -->
+
+            <div class="sales-card summary-card">
+
+                <div class="summary-icon profit-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 17 9 11l4 4 8-9" />
+                        <path d="M16 6h5v5" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+                    <span>Fortjeneste i alt</span>
+
+                    <strong class="@(totalProfit < 0 ? "negative-value" : "profit-value")">
+                        @FormatCurrency(totalProfit)
+                    </strong>
+
+                    <small>Omsætning minus kostpris</small>
+                </div>
+
+            </div>
+
         </div>
 
+        <!-- Salgsoversigt -->
+
         <section class="sales-card table-card">
+
             <div class="card-heading">
-                <div>
-                    <h2>Registrerede salg</h2>
-                    <p>Alle gennemførte bilsalg.</p>
+
+                <h2>Salgsoversigt</h2>
+                <p>Her kan du se og søge i gennemførte bilsalg.</p>
+
+            </div>
+
+            <!-- Søgning og sortering -->
+
+            <div class="sales-filters">
+
+                <div class="filter-field search-field">
+
+                    <label for="sale-search">Søg</label>
+
+                    <div class="search-wrapper">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+
+                        <input id="sale-search"
+                               class="filter-control"
+                               type="search"
+                               placeholder="Søg efter mærke, model eller nummerplade..."
+                               @bind="searchText"
+                               @bind:event="oninput"
+                               @bind:after="ResetPage" />
+
+                    </div>
+
                 </div>
+
+                <div class="filter-field">
+
+                    <label for="sort-order">Sorter efter</label>
+
+                    <select id="sort-order"
+                            class="filter-control"
+                            @bind="sortOrder"
+                            @bind:after="ResetPage">
+
+                        <option value="newest">Seneste først</option>
+                        <option value="oldest">Ældste først</option>
+                        <option value="highest">Højeste salgspris</option>
+                        <option value="lowest">Laveste salgspris</option>
+                        <option value="profit">Højeste fortjeneste</option>
+
+                    </select>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="button"
+                            class="reset-button"
+                            @onclick="ResetFilters">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M3 4v7h7" />
+                            <path d="M3.5 11A9 9 0 1 1 5.5 17" />
+                        </svg>
+
+                        Nulstil
+                    </button>
+
+                </div>
+
             </div>
 
             @if (sales.Count == 0)
@@ -67,29 +386,60 @@
                     Der er endnu ingen registrerede salg.
                 </div>
             }
+            else if (filteredSales.Count == 0)
+            {
+                <div class="empty-state">
+                    Ingen salg matcher din søgning eller periode.
+                </div>
+            }
             else
             {
                 <div class="table-responsive">
+
                     <table class="sales-table">
+
                         <thead>
                             <tr>
-                                <th>Bil</th>
+                                <th>Billede</th>
+                                <th>Mærke / Model</th>
                                 <th>Nummerplade</th>
                                 <th>Salgsdato</th>
                                 <th>Salgspris</th>
+                                <th>Kostpris</th>
                                 <th>Fortjeneste</th>
-                                <th></th>
+                                <th class="action-column">Handling</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @foreach (var item in sales)
+
+                            @foreach (var item in visibleSales)
                             {
                                 <tr>
+
+                                    <!-- Billede -->
+
                                     <td>
-                                        <strong>
-                                            @item.Car.Brand @item.Car.Model
-                                        </strong>
+
+                                        @if (string.IsNullOrWhiteSpace(item.Car.ImagePath))
+                                        {
+                                            <div class="car-placeholder">
+                                                Intet billede
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <img class="car-image"
+                                                 src="@GetImageUrl(item.Car.ImagePath)"
+                                                 alt="@($"{item.Car.Brand} {item.Car.Model}")" />
+                                        }
+
+                                    </td>
+
+                                    <!-- Bil -->
+
+                                    <td class="car-name">
+                                        @item.Car.Brand @item.Car.Model
                                     </td>
 
                                     <td>
@@ -97,49 +447,126 @@
                                     </td>
 
                                     <td>
-                                        @item.Sale.SaleDate.ToString("dd/MM/yyyy")
+                                        @FormatDate(item.Sale.SaleDate)
                                     </td>
 
-                                    <td>
+                                    <td class="sale-price">
                                         @FormatCurrency(item.Sale.SalePrice)
                                     </td>
 
-                                    <td>
-                                        <strong>
-                                            @FormatCurrency(item.Sale.Profit)
-                                        </strong>
+                                    <td class="cost-price">
+                                        @FormatCurrency(GetCostPrice(item.Sale))
                                     </td>
 
+                                    <td class="@(item.Sale.Profit < 0 ? "profit-negative" : "profit-positive")">
+                                        @FormatCurrency(item.Sale.Profit)
+                                    </td>
+
+                                    <!-- Blå Se bil -->
+
                                     <td class="action-column">
-                                        <button class="view-button"
+
+                                        <button type="button"
+                                                class="view-button"
                                                 @onclick="() => ViewCar(item.Car.Id)">
                                             Se bil
                                         </button>
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
+
                     </table>
+
+                </div>
+
+                <!-- Sideinddeling -->
+
+                <div class="table-footer">
+
+                    <span>
+                        Viser @($"{firstItem}–{lastItem}") af
+                        @filteredSales.Count salg
+                    </span>
+
+                    @if (totalPages > 1)
+                    {
+                        <div class="pagination">
+
+                            <button type="button"
+                                    class="page-button"
+                                    aria-label="Forrige side"
+                                    disabled="@(activePage == 1)"
+                                    @onclick="() => SetPage(activePage - 1)">
+                                ‹
+                            </button>
+
+                            @for (var page = Math.Max(1, activePage - 2);
+                                  page <= Math.Min(totalPages, activePage + 2);
+                                  page++)
+                            {
+                                var targetPage = page;
+
+                                <button type="button"
+                                        class="page-button @(targetPage == activePage ? "active" : "")"
+                                        @onclick="() => SetPage(targetPage)">
+                                    @targetPage
+                                </button>
+                            }
+
+                            <button type="button"
+                                    class="page-button"
+                                    aria-label="Næste side"
+                                    disabled="@(activePage == totalPages)"
+                                    @onclick="() => SetPage(activePage + 1)">
+                                ›
+                            </button>
+
+                        </div>
+                    }
+
                 </div>
             }
+
         </section>
     }
+
 </div>
 
 @code {
+
+    private static readonly CultureInfo DanishCulture =
+        CultureInfo.GetCultureInfo("da-DK");
+
     private readonly List<SaleListItem> sales = new();
 
     private bool isLoading = true;
-
     private string? errorMessage;
+
+    private string searchText = "";
+    private string sortOrder = "newest";
+
+    private const int PageSize = 10;
+    private int currentPage = 1;
+
+    // Kalender
+
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    private DateTime? draftFromDate;
+    private DateTime? draftToDate;
+
+    private bool calendarOpen;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            var saleModels = (await SaleService.GetAllAsync())
-                .OrderByDescending(sale => sale.SaleDate)
-                .ToList();
+            var saleModels = await SaleService.GetAllAsync();
 
             var cars = (await CarService.GetAllAsync())
                 .ToDictionary(car => car.Id);
@@ -148,12 +575,11 @@
             {
                 if (cars.TryGetValue(sale.CarId, out var car))
                 {
-                    sales.Add(
-                        new SaleListItem
-                        {
-                            Sale = sale,
-                            Car = car
-                        });
+                    sales.Add(new SaleListItem
+                    {
+                        Sale = sale,
+                        Car = car
+                    });
                 }
             }
         }
@@ -168,20 +594,204 @@
         }
     }
 
+    // Kalenderfunktioner
+
+    private void ToggleCalendar()
+    {
+        if (calendarOpen)
+        {
+            calendarOpen = false;
+            return;
+        }
+
+        draftFromDate = fromDate;
+        draftToDate = toDate;
+
+        calendarOpen = true;
+    }
+
+    private void CloseCalendar()
+    {
+        calendarOpen = false;
+    }
+
+    private bool InvalidDateRange =>
+        draftFromDate is DateTime start &&
+        draftToDate is DateTime end &&
+        start.Date > end.Date;
+
+    private void ApplyDates()
+    {
+        if (InvalidDateRange)
+        {
+            return;
+        }
+
+        fromDate = draftFromDate;
+        toDate = draftToDate;
+
+        currentPage = 1;
+        calendarOpen = false;
+    }
+
+    private void ShowAllDates()
+    {
+        fromDate = null;
+        toDate = null;
+
+        draftFromDate = null;
+        draftToDate = null;
+
+        currentPage = 1;
+        calendarOpen = false;
+    }
+
+    private string GetPeriodText()
+    {
+        if (fromDate is DateTime start &&
+            toDate is DateTime end)
+        {
+            return $"{start:dd.MM.yyyy} – {end:dd.MM.yyyy}";
+        }
+
+        if (fromDate is DateTime startOnly)
+        {
+            return $"Fra {startOnly:dd.MM.yyyy}";
+        }
+
+        if (toDate is DateTime endOnly)
+        {
+            return $"Til {endOnly:dd.MM.yyyy}";
+        }
+
+        return "Alle datoer";
+    }
+
+    private bool IsInPeriod(DateTime date)
+    {
+        if (fromDate is DateTime start &&
+            date.Date < start.Date)
+        {
+            return false;
+        }
+
+        if (toDate is DateTime end &&
+            date.Date > end.Date)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // Salg i den valgte periode
+
+    private List<SaleListItem> GetPeriodSales()
+    {
+        return sales
+            .Where(x => IsInPeriod(x.Sale.SaleDate))
+            .ToList();
+    }
+
+    // Søgning og sortering
+
+    private List<SaleListItem> GetFilteredSales()
+    {
+        IEnumerable<SaleListItem> result = GetPeriodSales();
+
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            var search = searchText.Trim();
+
+            result = result.Where(item =>
+                item.Car.Brand.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)
+                ||
+                item.Car.Model.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)
+                ||
+                item.Car.RegistrationNumber.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        result = sortOrder switch
+        {
+            "oldest" => result.OrderBy(x => x.Sale.SaleDate),
+
+            "highest" => result.OrderByDescending(
+                x => x.Sale.SalePrice),
+
+            "lowest" => result.OrderBy(
+                x => x.Sale.SalePrice),
+
+            "profit" => result.OrderByDescending(
+                x => x.Sale.Profit),
+
+            _ => result.OrderByDescending(x => x.Sale.SaleDate)
+        };
+
+        return result.ToList();
+    }
+
+    private void ResetPage()
+    {
+        currentPage = 1;
+    }
+
+    private void ResetFilters()
+    {
+        searchText = "";
+        sortOrder = "newest";
+        ShowAllDates();
+    }
+
+    private void SetPage(int page)
+    {
+        currentPage = page;
+    }
+
     private void ViewCar(int carId)
     {
         NavigationManager.NavigateTo($"/cars/{carId}");
     }
 
-    private string FormatCurrency(decimal amount)
+    // Kostprisen fra det registrerede salg
+
+    private static decimal GetCostPrice(SaleModel sale)
     {
-        return $"{amount:N0} kr.";
+        return sale.SalePrice - sale.Profit;
+    }
+
+    private string GetImageUrl(string imagePath)
+    {
+        if (imagePath.StartsWith(
+            "http",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return imagePath;
+        }
+
+        return new Uri(
+            HttpClient.BaseAddress!,
+            imagePath.TrimStart('/')).ToString();
+    }
+
+    private static string FormatCurrency(decimal amount)
+    {
+        return amount.ToString("N0", DanishCulture) + " kr.";
+    }
+
+    private static string FormatDate(DateTime date)
+    {
+        return date.ToString("dd. MMM yyyy", DanishCulture);
     }
 
     private class SaleListItem
     {
         public SaleModel Sale { get; set; } = new();
-
         public CarModel Car { get; set; } = new();
     }
 }

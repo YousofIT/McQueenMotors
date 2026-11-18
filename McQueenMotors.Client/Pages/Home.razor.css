@@ -1,317 +1,460 @@
-/* Dashboard */
+
+
 
 .dashboard {
     width: 100%;
-    color: #0c1535;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2px 4px 12px;
+    color: #0f172a;
 }
 
-/* Header */
+/* OVERSKRIFT */
 
 .dashboard-header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 2rem;
-    margin-bottom: 1.25rem;
+    gap: 14px;
+    margin-bottom: 8px;
 }
 
-    .dashboard-header h1 {
-        margin: 0;
-        color: #0b1433;
-        font-size: 2rem;
-        font-weight: 750;
-        line-height: 1.1;
-    }
+.header-text {
+    transform: translateY(-14px);
+}
 
-    .dashboard-header p {
-        margin: 0.35rem 0 0;
-        color: #344466;
-        font-size: 1rem;
-    }
+.dashboard-header h1 {
+    margin: 0 0 3px;
+    color: #0f172a;
+    font-size: 27px;
+    font-weight: 700;
+}
 
-.date-box {
-    width: 420px;
-    height: 44px;
-    padding: 0 1rem;
+.dashboard-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* KALENDER */
+
+.calendar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.calendar-button {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    background: #ffffff;
-    border: 1px solid #d5deea;
-    border-radius: 6px;
-    color: #15213e;
-    font-size: 0.95rem;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 245px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #d1dbe8;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-    .date-box span {
-        flex: 1;
+    .calendar-button:hover {
+        background: #f8fafc;
+        border-color: #93c5fd;
     }
 
-    .date-box .bi-calendar3 {
-        font-size: 1.05rem;
+    .calendar-button svg {
+        width: 17px;
+        height: 17px;
+        color: #2563eb;
+        flex-shrink: 0;
     }
 
-    .date-box .bi-chevron-down {
-        font-size: 0.8rem;
+    .calendar-button .chevron-icon {
+        width: 14px;
+        height: 14px;
+        color: #64748b;
     }
 
-/* Cards */
+/* KALENDER POPUP */
+
+.calendar-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    width: 310px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(15,23,42,.16);
+}
+
+.calendar-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+    .calendar-panel-header strong {
+        color: #0f172a;
+        font-size: 14px;
+    }
+
+.close-calendar {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+    .close-calendar:hover {
+        color: #0f172a;
+    }
+
+.calendar-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.calendar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+    .calendar-field label {
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .calendar-field input {
+        width: 100%;
+        min-width: 0;
+        height: 39px;
+        padding: 5px 7px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: white;
+        color: #0f172a;
+        font-size: 12px;
+    }
+
+        .calendar-field input:focus {
+            outline: 2px solid rgba(37,99,235,.18);
+            border-color: #2563eb;
+        }
+
+.calendar-error {
+    margin: 10px 0 0;
+    color: #dc2626;
+    font-size: 11px;
+}
+
+.calendar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.all-dates-button {
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .all-dates-button:hover {
+        text-decoration: underline;
+    }
+
+.apply-date-button {
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    padding: 9px 17px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .apply-date-button:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    .apply-date-button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+/* FÆLLES KORT */
 
 .dashboard-card {
-    background: #ffffff;
-    border: 1px solid #e0e6ee;
-    border-radius: 6px;
-    box-shadow: 0 2px 7px rgba(30, 52, 78, 0.035);
+    min-width: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.04);
 }
 
-/* KPI */
+/* NØGLETAL */
 
 .kpi-grid {
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr 1.05fr;
-    gap: 0.9rem;
-    margin-bottom: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 9px;
 }
 
 .kpi-card {
-    min-height: 145px;
-    padding: 1.3rem 1.6rem;
     display: flex;
     align-items: center;
-    gap: 1.7rem;
+    gap: 12px;
+    min-width: 0;
+    min-height: 82px;
+    padding: 10px 13px;
 }
 
 .kpi-icon {
-    width: 90px;
-    height: 85px;
-    flex: 0 0 90px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    font-size: 2.35rem;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 9px;
 }
+
+    .kpi-icon svg {
+        width: 25px;
+        height: 25px;
+    }
+
+/* SOLGTE BILER */
 
 .sold-icon {
-    color: #078f4d;
-    background: linear-gradient(135deg, #d9f7e3, #c8efd5);
+    background: #dbeafe;
+    color: #2563eb;
 }
+
+    .sold-icon svg {
+        display: none;
+    }
+
+    .sold-icon::before {
+        content: "🚗";
+        font-size: 24px;
+        line-height: 1;
+    }
+
+.kpi-card .sold-icon + .kpi-content .kpi-value {
+    color: #2563eb;
+}
+
+/* OMSÆTNING */
 
 .revenue-icon {
-    color: #086cf0;
-    background: linear-gradient(135deg, #dcecff, #cfe3fb);
+    background: #dbeafe;
+    color: #2563eb;
 }
 
+.kpi-card .revenue-icon + .kpi-content .kpi-value {
+    color: #2563eb;
+}
+
+/* FORTJENESTE */
+
 .profit-icon {
-    color: #6825c7;
-    background: linear-gradient(135deg, #eee1ff, #e2d0fa);
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.kpi-card .profit-icon + .kpi-content .kpi-value:not(.negative-value) {
+    color: #16a34a;
 }
 
 .kpi-content {
-    min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: 3px;
+    min-width: 0;
 }
 
 .kpi-label {
-    color: #0b1433;
-    font-size: 1rem;
-    font-weight: 650;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 .kpi-value {
-    margin-top: 0.25rem;
-    color: #0b1433;
-    font-size: 2rem;
-    font-weight: 750;
-    line-height: 1.1;
-    white-space: nowrap;
+    color: #0f172a;
+    font-size: clamp(19px, 1.8vw, 26px);
+    line-height: 1.15;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.negative-value {
+    color: #dc2626;
 }
 
 .kpi-description {
-    margin-top: 0.35rem;
-    color: #405273;
-    font-size: 0.88rem;
+    color: #64748b;
+    font-size: 11px;
 }
 
-/* Overview */
+/* GRAF OG LAGERSTATUS */
 
 .overview-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr);
-    gap: 0.9rem;
-    margin-bottom: 1rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 9px;
+    align-items: stretch;
 }
 
 .chart-card,
 .stock-card {
-    min-height: 310px;
-    padding: 1.25rem 1.55rem;
+    min-width: 0;
+    padding: 11px 14px;
 }
 
+/* GØR DEN FÆLLES GRAF MERE KOMPAKT
+   KUN PÅ DASHBOARD */
+
+.dashboard ::deep .trend-header {
+    gap: 8px;
+}
+
+    .dashboard ::deep .trend-header h2 {
+        font-size: 15px;
+    }
+
+    .dashboard ::deep .trend-header p {
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+.dashboard ::deep .trend-tabs button {
+    padding: 7px 9px;
+}
+
+.dashboard ::deep .trend-summary {
+    margin: 8px 0 7px 5px;
+    gap: 3px 10px;
+}
+
+    .dashboard ::deep .trend-summary > strong {
+        font-size: 22px;
+    }
+
+.dashboard ::deep .trend-plot,
+.dashboard ::deep .trend-y-axis {
+    height: 124px;
+}
+
+.dashboard ::deep .trend-months {
+    margin-top: 4px;
+}
+
+/* LAGERSTATUS */
+
 .card-heading {
-    margin-bottom: 1rem;
+    margin-bottom: 8px;
 }
 
     .card-heading h2 {
         margin: 0;
-        color: #0b1433;
-        font-size: 1.25rem;
+        color: #0f172a;
+        font-size: 15px;
         font-weight: 700;
     }
 
-/* Bar chart */
-
-.bar-chart {
-    height: 230px;
-    display: flex;
-    gap: 0.7rem;
-}
-
-.chart-y-axis {
-    width: 28px;
-    padding-bottom: 26px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    color: #405273;
-    font-size: 0.76rem;
-    text-align: right;
-}
-
-.chart-area {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-}
-
-.grid-lines {
-    position: absolute;
-    inset: 0 0 26px 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    pointer-events: none;
-}
-
-    .grid-lines span {
-        display: block;
-        width: 100%;
-        border-top: 1px solid #d9e1eb;
+    .card-heading p {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 11px;
     }
 
-.bars {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: stretch;
-    justify-content: space-around;
-    gap: 0.8rem;
-}
-
-.bar-column {
-    position: relative;
-    flex: 1;
-    max-width: 75px;
-    display: grid;
-    grid-template-rows: 20px minmax(0, 1fr) 26px;
-    text-align: center;
-}
-
-.bar-value {
-    color: #0b1433;
-    font-size: 0.8rem;
-    font-weight: 700;
-    align-self: end;
-}
-
-.bar-track {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 0;
-}
-
-.bar {
-    width: 100%;
-    min-height: 2px;
-    background: linear-gradient(180deg, #2f83ff, #1e70e8);
-    border-radius: 3px 3px 0 0;
-}
-
-.bar-label {
-    padding-top: 0.5rem;
-    color: #405273;
-    font-size: 0.78rem;
-}
-
-/* Donut chart */
-
 .stock-content {
-    min-height: 225px;
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 126px minmax(0, 1fr);
     align-items: center;
-    gap: 1.5rem;
+    gap: 16px;
+    min-height: 135px;
 }
 
 .donut-chart {
-    width: 215px;
-    height: 215px;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 126px;
+    height: 126px;
     border-radius: 50%;
-    background: conic-gradient(#287cf4 0 var(--stock-percentage), #ffc443 var(--stock-percentage) 100%);
+    background: conic-gradient( var(--stock-blue, #287cf4) 0 var(--stock-percentage), var(--stock-gold, #ffc443) var(--stock-percentage) 100% );
 }
 
     .donut-chart::after {
         content: "";
         position: absolute;
-        width: 138px;
-        height: 138px;
+        width: 82px;
+        height: 82px;
         border-radius: 50%;
-        background: #ffffff;
+        background: white;
     }
 
 .donut-center {
     position: relative;
-    z-index: 2;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 4px;
 }
 
     .donut-center strong {
-        color: #080f2d;
-        font-size: 2rem;
-        font-weight: 750;
+        color: #0f172a;
+        font-size: 25px;
+        font-weight: 700;
         line-height: 1;
     }
 
     .donut-center span {
-        margin-top: 0.35rem;
-        color: #405273;
-        font-size: 0.9rem;
+        color: #64748b;
+        font-size: 11px;
     }
 
 .stock-legend {
     display: flex;
     flex-direction: column;
-    gap: 2.1rem;
+    gap: 15px;
 }
 
 .legend-row {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr) auto;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 0.7rem;
+    gap: 9px;
 }
 
 .legend-indicator {
-    width: 17px;
-    height: 17px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
 }
 
@@ -326,69 +469,75 @@
 .legend-text {
     display: flex;
     flex-direction: column;
+    gap: 3px;
 }
 
     .legend-text span {
-        color: #0c1535;
-        font-size: 0.92rem;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
     }
 
     .legend-text small {
-        margin-top: 0.2rem;
-        color: #405273;
-        font-size: 0.82rem;
+        color: #64748b;
+        font-size: 11px;
     }
 
 .legend-row > strong {
-    color: #0b1433;
-    font-size: 1.35rem;
-    font-weight: 750;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
 }
 
-/* Activity tables */
+/* SENESTE AKTIVITETER */
 
 .activity-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.9rem;
+    gap: 10px;
 }
 
 .activity-card {
+    min-width: 0;
     overflow: hidden;
 }
 
 .activity-heading {
-    min-height: 58px;
-    padding: 1rem 1.3rem;
+    min-height: 39px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 10px;
 }
 
     .activity-heading h2 {
         margin: 0;
-        color: #0b1433;
-        font-size: 1.15rem;
+        color: #0f172a;
+        font-size: 14px;
         font-weight: 700;
     }
 
     .activity-heading a {
-        color: #006cff;
-        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
     }
 
         .activity-heading a:hover {
+            color: #1d4ed8;
             text-decoration: underline;
         }
 
-        .activity-heading a i {
-            margin-left: 0.45rem;
-        }
+/* AKTIVITETSTABELLER */
 
 .table-responsive {
+    width: 100%;
     overflow-x: auto;
 }
 
@@ -397,47 +546,98 @@
     border-collapse: collapse;
 }
 
-    .dashboard-table thead {
-        background: linear-gradient(90deg, #f7f9fc, #f1f5fa);
-    }
-
     .dashboard-table th {
-        padding: 0.65rem 1rem;
-        color: #17213e;
-        font-size: 0.76rem;
-        font-weight: 600;
+        padding: 7px 9px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
         text-align: left;
-        border-bottom: 1px solid #dce4ee;
+        white-space: nowrap;
     }
 
     .dashboard-table td {
-        padding: 0.72rem 1rem;
-        color: #34496a;
-        font-size: 0.8rem;
-        border-bottom: 1px solid #dce4ee;
+        padding: 7px 9px;
+        border-top: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 12px;
+        white-space: nowrap;
     }
 
-    .dashboard-table tbody tr:last-child td {
-        border-bottom: none;
+    .dashboard-table tbody tr:hover {
+        background: #f8fafc;
     }
 
-/* States */
+    .dashboard-table .car-name {
+        color: #0f172a;
+        font-weight: 600;
+    }
+
+    .dashboard-table .money-cell {
+        font-weight: 600;
+    }
+
+    .dashboard-table .profit-cell {
+        font-weight: 700;
+    }
+
+        .dashboard-table .profit-cell.positive {
+            color: #16a34a;
+        }
+
+        .dashboard-table .profit-cell.negative {
+            color: #dc2626;
+        }
+
+    .dashboard-table .expense-amount {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+/* BESKEDER */
 
 .empty-state,
-.dashboard-message {
-    padding: 2rem;
-    color: #65748c;
+.dashboard-message,
+.dashboard-error {
+    padding: 18px 12px;
     text-align: center;
+    color: #64748b;
+    font-size: 12px;
 }
 
-/* Responsive */
+.dashboard-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+/* TASTATURNAVIGATION */
+
+.calendar-button:focus-visible,
+.close-calendar:focus-visible,
+.all-dates-button:focus-visible,
+.apply-date-button:focus-visible,
+.activity-heading a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* RESPONSIVT DESIGN */
 
 @media (max-width: 1200px) {
-    .kpi-grid {
+
+    .overview-grid {
         grid-template-columns: 1fr;
     }
 
-    .overview-grid {
+    .stock-content {
+        max-width: 500px;
+    }
+}
+
+@media (max-width: 950px) {
+
+    .kpi-grid {
         grid-template-columns: 1fr;
     }
 
@@ -446,22 +646,62 @@
     }
 }
 
-@media (max-width: 750px) {
-    .dashboard-header {
-        align-items: flex-start;
-        flex-direction: column;
+@media (max-width: 650px) {
+
+    .dashboard {
+        padding: 5px 2px 20px;
     }
 
-    .date-box {
+    .dashboard-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .header-text {
+        transform: none;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+
+    .calendar-wrapper {
         width: 100%;
+    }
+
+    .calendar-button {
+        width: 100%;
+    }
+
+    .calendar-panel {
+        width: min(310px, 100%);
+    }
+
+    .kpi-card {
+        padding: 11px 12px;
+    }
+
+    .chart-card,
+    .stock-card {
+        padding: 12px;
     }
 
     .stock-content {
         grid-template-columns: 1fr;
         justify-items: center;
+        gap: 15px;
     }
 
     .stock-legend {
         width: 100%;
+    }
+
+    .activity-heading {
+        flex-wrap: wrap;
+    }
+
+    .dashboard-table {
+        min-width: 440px;
     }
 }

@@ -1,0 +1,333 @@
+
+.employees-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Overskrift og opret-knap */
+
+.employees-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+    .employees-header > div {
+        transform: translateY(-25px);
+    }
+
+    .employees-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #1f2937;
+    }
+
+    .employees-header p {
+        margin: .3rem 0 0;
+        color: #64748b;
+    }
+
+/* Opret medarbejder */
+
+.create-employee-button {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+    .create-employee-button:hover {
+        background: #1d4ed8;
+    }
+
+    .create-employee-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+/* Medarbejderkort */
+
+.employees-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Filtre */
+
+.employees-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    min-width: 0;
+}
+
+    .filter-field label {
+        color: #374151;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .filter-field input,
+    .filter-field select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 0 .75rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: white;
+        color: #374151;
+    }
+
+        .filter-field input:focus,
+        .filter-field select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+/* Medarbejdertabel */
+
+.employees-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+    .employees-table th {
+        padding: .85rem .6rem;
+        background: #f8fafc;
+        color: #64748b;
+        text-align: left;
+        font-size: .75rem;
+    }
+
+    .employees-table td {
+        padding: 1rem .6rem;
+        border-top: 1px solid #e5e7eb;
+        color: #374151;
+        font-size: .83rem;
+        overflow-wrap: anywhere;
+    }
+
+    .employees-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    /* Kolonnebredder */
+
+    .employees-table th:nth-child(1) {
+        width: 7%;
+    }
+
+    .employees-table th:nth-child(2) {
+        width: 23%;
+    }
+
+    .employees-table th:nth-child(3) {
+        width: 11%;
+    }
+
+    .employees-table th:nth-child(4) {
+        width: 10%;
+    }
+
+    .employees-table th:nth-child(5) {
+        width: 16%;
+    }
+
+    .employees-table th:nth-child(6) {
+        width: 16%;
+    }
+
+    .employees-table th:nth-child(7) {
+        width: 17%;
+    }
+
+/* Medarbejderinformation */
+
+.employee-subtext {
+    display: block;
+    margin-top: .25rem;
+    color: #64748b;
+    font-size: .75rem;
+}
+
+/* Aktiv og inaktiv */
+
+.status-active,
+.status-inactive {
+    display: inline-block;
+    padding: .3rem .6rem;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Solgte biler */
+
+.employees-table tbody td:nth-child(4) {
+    font-weight: 600;
+}
+
+/* Omsætning - blå */
+
+.employees-table tbody td:nth-child(5) {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* Fortjeneste - grøn ved overskud */
+
+.profit-positive {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+/* Fortjeneste - rød ved underskud */
+
+.profit-negative {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+/* Se medarbejder-knap */
+
+.view-employee-button {
+    background: white;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 7px;
+    padding: .55rem .7rem;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .view-employee-button:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    .view-employee-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+/* Beskeder */
+
+.table-message {
+    padding: 2rem;
+    text-align: center;
+    color: #64748b;
+}
+
+.error-message {
+    color: #b91c1c;
+}
+
+/* Tablet og mindre skærme */
+
+@media (max-width: 1100px) {
+
+    .employees-table,
+    .employees-table tbody,
+    .employees-table tr,
+    .employees-table td {
+        display: block;
+        width: 100%;
+    }
+
+        .employees-table thead {
+            display: none;
+        }
+
+        .employees-table tr {
+            padding: .7rem 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .employees-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: .45rem 0;
+            border: none;
+            text-align: right;
+        }
+
+            .employees-table td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #64748b;
+                text-align: left;
+            }
+
+            .employees-table td:nth-child(2) {
+                display: block;
+                text-align: left;
+            }
+
+                .employees-table td:nth-child(2)::before {
+                    display: block;
+                    margin-bottom: .25rem;
+                }
+}
+
+/* Mobil */
+
+@media (max-width: 650px) {
+
+    .employees-header {
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+        .employees-header > div {
+            transform: none;
+        }
+
+        .employees-header h1 {
+            font-size: 1.5rem;
+        }
+
+    .create-employee-button {
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .employees-filters {
+        grid-template-columns: 1fr;
+    }
+}

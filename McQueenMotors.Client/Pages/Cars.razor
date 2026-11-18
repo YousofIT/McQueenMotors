@@ -14,63 +14,121 @@
 <div class="cars-page">
 
     <div class="cars-header">
+
         <div>
             <h1>Biler</h1>
-            <p>Overblik over biler hos McQueen Motors</p>
+            <p>Administrer alle registrerede biler</p>
         </div>
 
-        <button class="create-car-button"
+        <button type="button"
+                class="create-car-button"
                 @onclick="CreateCar">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+
             Opret ny bil
         </button>
+
     </div>
 
     <div class="cars-card">
 
+        <!-- Søgning og filtre -->
+
         <div class="filters">
 
             <div class="search-field">
+
                 <label for="car-search">Søg</label>
 
-                <input id="car-search"
-                       type="text"
-                       placeholder="Søg efter mærke, model eller nummerplade..."
-                       @bind="searchText"
-                       @bind:event="oninput" />
+                <div class="search-input-wrapper">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-4-4" />
+                    </svg>
+
+                    <input id="car-search"
+                           type="search"
+                           placeholder="Søg på mærke, model eller nummerplade..."
+                           @bind="searchText"
+                           @bind:event="oninput"
+                           @bind:after="ResetPage" />
+
+                </div>
+
             </div>
 
             <div class="filter-field">
+
                 <label for="brand-filter">Mærke</label>
 
                 <select id="brand-filter"
-                        @bind="selectedBrand">
-                    <option value="">Alle mærker</option>
+                        @bind="selectedBrand"
+                        @bind:after="ResetPage">
+
+                    <option value="">Alle</option>
 
                     @foreach (var brand in GetBrands())
                     {
                         <option value="@brand">@brand</option>
                     }
+
                 </select>
+
             </div>
 
             <div class="filter-field">
+
                 <label for="status-filter">Status</label>
 
                 <select id="status-filter"
-                        @bind="selectedStatus">
-                    <option value="">Alle statusser</option>
+                        @bind="selectedStatus"
+                        @bind:after="ResetPage">
+
+                    <option value="">Alle</option>
                     <option value="@CarStatus.InPreparation">Til klargøring</option>
                     <option value="@CarStatus.InStock">På lager</option>
                     <option value="@CarStatus.Reserved">Reserveret</option>
                     <option value="@CarStatus.Sold">Solgt</option>
+
                 </select>
+
             </div>
 
             <div class="filter-actions">
-                <button class="reset-button"
+
+                <button type="button"
+                        class="reset-button"
                         @onclick="ResetFilters">
-                    Nulstil
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 4v7h7" />
+                        <path d="M3.5 11A9 9 0 1 1 5.5 17" />
+                    </svg>
+
+                    Nulstil filtre
+
                 </button>
+
             </div>
 
         </div>
@@ -87,96 +145,230 @@
                 @errorMessage
             </div>
         }
-        else if (!FilteredCars.Any())
-        {
-            <div class="empty-state">
-                <h2>Ingen biler fundet</h2>
-
-                <p>
-                    Der er ingen biler, som matcher de valgte filtre.
-                </p>
-            </div>
-        }
         else
         {
-            <div class="table-wrapper">
-                <table class="cars-table">
+            var filteredCars = FilteredCars.ToList();
 
-                    <thead>
-                        <tr>
-                            <th>Bil</th>
-                            <th>Årgang</th>
-                            <th>Nummerplade</th>
-                            <th>Pris</th>
-                            <th>Status</th>
-                            <th class="actions-column">Handling</th>
-                        </tr>
-                    </thead>
+            var totalPages = Math.Max(
+                1,
+                (filteredCars.Count + PageSize - 1) / PageSize);
 
-                    <tbody>
-                        @foreach (var car in FilteredCars)
-                        {
+            var activePage = Math.Min(currentPage, totalPages);
+
+            var visibleCars = filteredCars
+                .Skip((activePage - 1) * PageSize)
+                .Take(PageSize)
+                .ToList();
+
+            var firstItem = filteredCars.Count == 0
+                ? 0
+                : (activePage - 1) * PageSize + 1;
+
+            var lastItem = firstItem + visibleCars.Count - 1;
+
+            @if (filteredCars.Count == 0)
+            {
+                <div class="empty-state">
+                    <h2>Ingen biler fundet</h2>
+                    <p>Prøv at ændre dine filtre eller din søgning.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrapper">
+
+                    <table class="cars-table">
+
+                        <thead>
                             <tr>
-                                <td>
-                                    <div class="car-info">
+                                <th>Billede</th>
+                                <th>Mærke</th>
+                                <th>Model</th>
+                                <th>Årgang</th>
+                                <th>Nummerplade</th>
+                                <th>Pris</th>
+                                <th>Status</th>
+                                <th class="actions-column">Handlinger</th>
+                            </tr>
+                        </thead>
 
+                        <tbody>
+
+                            @foreach (var car in visibleCars)
+                            {
+                                <tr>
+
+                                    <td>
                                         @if (string.IsNullOrWhiteSpace(car.ImagePath))
                                         {
-                                            <div class="car-image-placeholder"
-                                                 aria-hidden="true">
-                                                Bil
+                                            <div class="car-image-placeholder">
+                                                Intet billede
                                             </div>
                                         }
                                         else
                                         {
-                                            <img src="@GetImageUrl(car.ImagePath)"
-                                                 alt="@($"{car.Brand} {car.Model}")"
-                                                 class="car-image" />
+                                            <img class="car-image"
+                                                 src="@GetImageUrl(car.ImagePath)"
+                                                 alt="@($"{car.Brand} {car.Model}")" />
                                         }
+                                    </td>
 
-                                        <div>
-                                            <div class="car-name">
-                                                @car.Brand @car.Model
-                                            </div>
+                                    <td class="car-brand">
+                                        @car.Brand
+                                    </td>
 
-                                            <div class="car-details">
-                                                @FormatMileage(car.Mileage) km
-                                            </div>
+                                    <td class="car-model">
+                                        @car.Model
+                                    </td>
+
+                                    <td>@car.Year</td>
+
+                                    <td>
+                                        <span class="registration-number">
+                                            @car.RegistrationNumber
+                                        </span>
+                                    </td>
+
+                                    <td class="price-cell">
+                                        @FormatCurrency(car.ListingPrice)
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge @GetStatusClass(car.Status)">
+                                            @GetStatusText(car.Status)
+                                        </span>
+                                    </td>
+
+                                    <td class="actions-column">
+
+                                        <div class="action-buttons">
+
+                                            <!-- Se bil -->
+
+                                            <button type="button"
+                                                    class="icon-button view-action"
+                                                    title="Se bil"
+                                                    aria-label="@($"Se {car.Brand} {car.Model}")"
+                                                    @onclick="() => ViewCar(car.Id)">
+
+                                                <svg viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="2"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     aria-hidden="true">
+                                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                                                    <circle cx="12" cy="12" r="2.5" />
+                                                </svg>
+
+                                            </button>
+
+                                            <!-- Rediger bil -->
+
+                                            <button type="button"
+                                                    class="icon-button edit-action"
+                                                    title="@(car.Status == CarStatus.Sold ? "Solgte biler kan ikke redigeres" : "Rediger bil")"
+                                                    aria-label="@($"Rediger {car.Brand} {car.Model}")"
+                                                    disabled="@(car.Status == CarStatus.Sold)"
+                                                    @onclick="() => EditCar(car.Id)">
+
+                                                <svg viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="2"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4 10.5-10.5Z" />
+                                                </svg>
+
+                                            </button>
+
+                                            <!-- Slet bil: grå og deaktiveret ved Solgt -->
+
+                                            <button type="button"
+                                                    class="icon-button delete-action"
+                                                    title="@(car.Status == CarStatus.Sold ? "Solgte biler kan ikke slettes" : "Slet bil")"
+                                                    aria-label="@($"Slet {car.Brand} {car.Model}")"
+                                                    disabled="@(car.Status == CarStatus.Sold)"
+                                                    @onclick="() => DeleteCar(car.Id)">
+
+                                                <svg viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="2"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     aria-hidden="true">
+                                                    <path d="M3 6h18" />
+                                                    <path d="M8 6V4h8v2" />
+                                                    <path d="M5 6l1 14h12l1-14" />
+                                                    <path d="M10 10v7M14 10v7" />
+                                                </svg>
+
+                                            </button>
+
                                         </div>
 
-                                    </div>
-                                </td>
+                                    </td>
 
-                                <td>@car.Year</td>
+                                </tr>
+                            }
 
-                                <td>
-                                    <span class="registration-number">
-                                        @car.RegistrationNumber
-                                    </span>
-                                </td>
+                        </tbody>
 
-                                <td>
-                                    @FormatCurrency(car.ListingPrice)
-                                </td>
+                    </table>
 
-                                <td>
-                                    <span class="status-badge @GetStatusClass(car.Status)">
-                                        @GetStatusText(car.Status)
-                                    </span>
-                                </td>
+                </div>
 
-                                <td class="actions-column">
-                                    <button class="view-button"
-                                            @onclick="() => ViewCar(car.Id)">
-                                        Se bil
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
+                <!-- Sideinddeling -->
 
-                </table>
-            </div>
+                <div class="table-footer">
+
+                    <span>
+                        Viser @($"{firstItem}–{lastItem}") af
+                        @filteredCars.Count biler
+                    </span>
+
+                    @if (totalPages > 1)
+                    {
+                        <div class="pagination">
+
+                            <button type="button"
+                                    class="page-button"
+                                    aria-label="Forrige side"
+                                    disabled="@(activePage == 1)"
+                                    @onclick="() => SetPage(activePage - 1)">
+                                ‹
+                            </button>
+
+                            @for (var page = 1; page <= totalPages; page++)
+                            {
+                                var pageNumber = page;
+
+                                <button type="button"
+                                        class="page-button @(pageNumber == activePage ? "active" : "")"
+                                        aria-label="@($"Side {pageNumber}")"
+                                        @onclick="() => SetPage(pageNumber)">
+                                    @pageNumber
+                                </button>
+                            }
+
+                            <button type="button"
+                                    class="page-button"
+                                    aria-label="Næste side"
+                                    disabled="@(activePage == totalPages)"
+                                    @onclick="() => SetPage(activePage + 1)">
+                                ›
+                            </button>
+
+                        </div>
+                    }
+
+                </div>
+            }
         }
 
     </div>
@@ -184,15 +376,19 @@
 </div>
 
 @code {
+
     private IEnumerable<CarModel> cars =
         Enumerable.Empty<CarModel>();
 
-    private string searchText = string.Empty;
-    private string selectedBrand = string.Empty;
-    private string selectedStatus = string.Empty;
+    private string searchText = "";
+    private string selectedBrand = "";
+    private string selectedStatus = "";
 
     private bool isLoading = true;
     private string? errorMessage;
+
+    private const int PageSize = 8;
+    private int currentPage = 1;
 
     private IEnumerable<CarModel> FilteredCars
     {
@@ -260,18 +456,28 @@
     private IEnumerable<string> GetBrands()
     {
         return cars
-            .Where(car =>
-                !string.IsNullOrWhiteSpace(car.Brand))
+            .Where(car => !string.IsNullOrWhiteSpace(car.Brand))
             .Select(car => car.Brand)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(brand => brand);
     }
 
+    private void ResetPage()
+    {
+        currentPage = 1;
+    }
+
     private void ResetFilters()
     {
-        searchText = string.Empty;
-        selectedBrand = string.Empty;
-        selectedStatus = string.Empty;
+        searchText = "";
+        selectedBrand = "";
+        selectedStatus = "";
+        currentPage = 1;
+    }
+
+    private void SetPage(int page)
+    {
+        currentPage = page;
     }
 
     private void CreateCar()
@@ -282,6 +488,16 @@
     private void ViewCar(int carId)
     {
         NavigationManager.NavigateTo($"/cars/{carId}");
+    }
+
+    private void EditCar(int carId)
+    {
+        NavigationManager.NavigateTo($"/cars/{carId}/edit");
+    }
+
+    private void DeleteCar(int carId)
+    {
+        NavigationManager.NavigateTo($"/cars/{carId}/delete");
     }
 
     private string GetImageUrl(string imagePath)
@@ -318,7 +534,7 @@
             CarStatus.InStock => "status-stock",
             CarStatus.Reserved => "status-reserved",
             CarStatus.Sold => "status-sold",
-            _ => string.Empty
+            _ => ""
         };
     }
 
@@ -328,12 +544,5 @@
             "N0",
             new System.Globalization.CultureInfo("da-DK"))
             + " kr.";
-    }
-
-    private static string FormatMileage(int mileage)
-    {
-        return mileage.ToString(
-            "N0",
-            new System.Globalization.CultureInfo("da-DK"));
     }
 }

@@ -1,53 +1,179 @@
+
 .view-car-page {
-    max-width: 1400px;
+    width: 100%;
+    max-width: 1500px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 2px 8px 12px;
+    color: #0f172a;
 }
 
 .page-header {
-    margin-bottom: 24px;
+    position: relative;
+    top: -28px;
+    margin-bottom: -19px;
 }
 
-.back-button {
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin-bottom: 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    color: #475569;
-}
-
-    .back-button:hover {
-        text-decoration: underline;
+    .page-header h1 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
     }
 
-.title-row {
+    .page-header p {
+        margin: 3px 0 0;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+.page-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 10px;
+    margin-bottom: 8px;
 }
 
-    .title-row h1 {
-        margin: 0 0 6px;
-        font-size: 30px;
-        font-weight: 700;
-        color: #0f172a;
+.back-button,
+.secondary-button,
+.danger-button {
+    min-height: 34px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.back-button {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #334155;
+}
+
+    .back-button:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
     }
 
-    .title-row p {
-        margin: 0;
-        color: #64748b;
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.secondary-button {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #334155;
+}
+
+    .secondary-button:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+    }
+
+.danger-button {
+    border: 1px solid #fecaca;
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+    .danger-button:hover {
+        background: #ffe4e6;
+    }
+
+.toolbar-actions .secondary-button {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: white;
+}
+
+    .toolbar-actions .secondary-button:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+.car-summary {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    align-items: center;
+    gap: 13px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.car-image-card {
+    width: 100%;
+    height: 115px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #e5e7eb;
+}
+
+.car-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.car-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #e5e7eb;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.summary-content {
+    min-width: 0;
+}
+
+.summary-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .summary-heading h2 {
+        margin: 0 0 6px;
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+.car-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+    .car-tags span {
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
     }
 
 .status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 13px;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -72,325 +198,437 @@
     color: #475569;
 }
 
-.car-overview {
+.summary-facts {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
-    gap: 24px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 9px;
 }
 
-.car-image-card {
-    min-height: 390px;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #ffffff;
-}
+    .summary-facts > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        padding: 2px 10px;
+        border-right: 1px solid #e2e8f0;
+    }
 
-.car-image {
-    display: block;
-    width: 100%;
-    height: 390px;
-    object-fit: cover;
-}
+        .summary-facts > div:first-child {
+            padding-left: 0;
+        }
 
-.car-placeholder {
-    width: 100%;
-    height: 390px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #e5e7eb;
-    color: #64748b;
-}
+        .summary-facts > div:last-child {
+            border-right: none;
+        }
 
-    .car-placeholder span {
-        font-size: 40px;
+    .summary-facts span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .summary-facts strong {
+        color: #0f172a;
+        font-size: 15px;
         font-weight: 700;
-        color: #94a3b8;
+        overflow-wrap: anywhere;
     }
 
-    .car-placeholder p {
-        margin: 8px 0 0;
-    }
-
-.price-overview {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.price-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 130px;
-}
-
-    .price-card span {
-        color: #64748b;
-        font-size: 14px;
-        margin-bottom: 8px;
-    }
-
-    .price-card strong {
-        color: #0f172a;
-        font-size: 22px;
-    }
-
-.actions-card,
-.details-card,
-.state-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-.actions-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-}
-
-    .actions-card h2,
-    .card-header h2,
-    .state-card h2 {
-        margin: 0 0 6px;
-        color: #0f172a;
-        font-size: 19px;
-    }
-
-    .actions-card p,
-    .card-header p,
-    .state-card p {
-        margin: 0;
-        color: #64748b;
-    }
-
-.action-buttons {
+.car-tabs {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 15px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
 }
 
-.primary-button,
-.secondary-button,
-.danger-button {
-    border-radius: 8px;
-    padding: 10px 15px;
+.tab-button {
+    padding: 8px 7px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #64748b;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
 
-.primary-button {
-    border: 1px solid #0f172a;
-    background: #0f172a;
-    color: #ffffff;
-}
-
-.secondary-button {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-}
-
-.danger-button {
-    border: 1px solid #fecaca;
-    background: #fff;
-    color: #b91c1c;
-}
-
-.primary-button:hover {
-    opacity: 0.9;
-}
-
-.secondary-button:hover {
-    background: #f8fafc;
-}
-
-.danger-button:hover {
-    background: #fef2f2;
-}
-
-.card-header {
-    padding-bottom: 18px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.details-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-}
-
-.detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-    .detail-item span {
-        color: #64748b;
-        font-size: 13px;
+    .tab-button:hover {
+        color: #2563eb;
     }
 
-    .detail-item strong {
-        color: #0f172a;
-        font-size: 15px;
+    .tab-button.active {
+        color: #2563eb;
+        border-bottom-color: #2563eb;
+    }
+
+.details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+
+.details-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.details-card,
+.state-card {
+    min-width: 0;
+    padding: 11px 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+    .details-card h3 {
+        margin: 0 0 8px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #1f2937;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .info-table th,
+    .info-table td {
+        padding: 5px 4px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+        vertical-align: middle;
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    .info-table th {
+        width: 42%;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .info-table td {
+        color: #334155;
+        font-weight: 600;
         overflow-wrap: anywhere;
     }
 
-.description,
-.empty-description {
-    margin: 0;
-    line-height: 1.7;
+    .info-table tr:last-child th,
+    .info-table tr:last-child td {
+        border-bottom: none;
+    }
+
+.description-heading {
+    margin-top: 12px !important;
 }
 
 .description {
+    margin: 0;
     color: #334155;
+    font-size: 13px;
+    line-height: 1.4;
     white-space: pre-wrap;
 }
 
 .empty-description {
+    margin: 0;
     color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
-.submit-error,
+.price-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+    .price-line span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .price-line strong {
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+.price-total {
+    border-top: 1px solid #e2e8f0;
+    font-weight: 700;
+}
+
+    .price-total span,
+    .price-total strong {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+.detail-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+    .detail-actions .secondary-button {
+        min-height: 39px;
+        padding: 6px;
+        border: none;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+        .detail-actions .secondary-button:nth-child(1) {
+            background: #d97706;
+        }
+
+            .detail-actions .secondary-button:nth-child(1):hover {
+                background: #b45309;
+            }
+
+        .detail-actions .secondary-button:nth-child(2) {
+            background: #16a34a;
+        }
+
+            .detail-actions .secondary-button:nth-child(2):hover {
+                background: #15803d;
+            }
+
+        .detail-actions .secondary-button:nth-child(3) {
+            background: #2563eb;
+        }
+
+            .detail-actions .secondary-button:nth-child(3):hover {
+                background: #1d4ed8;
+            }
+
+.expense-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.expense-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .expense-table th,
+    .expense-table td {
+        padding: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 13px;
+        vertical-align: top;
+    }
+
+    .expense-table th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .expense-table td {
+        color: #334155;
+    }
+
+.amount-column {
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+.expense-total {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #e2e8f0;
+}
+
+    .expense-total span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .expense-total strong {
+        color: #0f172a;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.history-intro {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .history-item:last-child {
+        border-bottom: none;
+    }
+
+    .history-item > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .history-item strong {
+        color: #0f172a;
+        font-size: 13px;
+    }
+
+    .history-item span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+.state-card h2 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 18px;
+}
+
+.state-card p {
+    color: #64748b;
+    font-size: 13px;
+}
+
 .error-state {
     color: #b91c1c;
 }
 
-@media (max-width: 1000px) {
-    .car-overview {
-        grid-template-columns: 1fr;
-    }
+.back-button:focus-visible,
+.secondary-button:focus-visible,
+.danger-button:focus-visible,
+.tab-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
 
-    .details-grid {
+@media (max-width: 1100px) {
+    .summary-facts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
 
-    .actions-card {
-        align-items: flex-start;
-        flex-direction: column;
+        .summary-facts > div {
+            padding: 3px 0;
+            border-right: none;
+        }
+
+    .details-layout {
+        grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 750px) {
     .view-car-page {
-        padding: 20px 14px;
+        padding: 8px 10px 16px;
     }
 
-    .title-row {
-        align-items: flex-start;
-        flex-direction: column;
+    .page-header {
+        position: static;
+        margin-bottom: 10px;
     }
 
-    .car-image-card,
-    .car-image,
-    .car-placeholder {
-        height: 260px;
-        min-height: 260px;
+        .page-header h1 {
+            font-size: 24px;
+        }
+
+    .page-toolbar {
+        gap: 9px;
     }
 
-    .price-overview,
-    .details-grid {
+    .car-summary {
+        grid-template-columns: 1fr;
+        gap: 11px;
+        padding: 12px;
+    }
+
+    .car-image-card {
+        height: 185px;
+    }
+
+    .summary-heading {
+        flex-wrap: wrap;
+    }
+
+        .summary-heading h2 {
+            font-size: 21px;
+        }
+
+    .summary-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .car-tabs {
+        gap: 8px;
+    }
+
+    .tab-button {
+        font-size: 13px;
+        padding: 8px 6px;
+    }
+
+    .details-card,
+    .state-card {
+        padding: 12px;
+    }
+
+    .detail-actions {
         grid-template-columns: 1fr;
     }
 
-    .action-buttons {
-        width: 100%;
-        flex-direction: column;
-    }
-
-    .primary-button,
-    .secondary-button,
-    .danger-button {
-        width: 100%;
-    }
-
-    .expense-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
+        .detail-actions .secondary-button {
+            min-height: 38px;
+            font-size: 13px;
+        }
 
     .expense-table {
-        width: 100%;
-        border-collapse: collapse;
+        min-width: 650px;
+    }
+}
+
+@media (max-width: 450px) {
+    .page-toolbar {
+        flex-wrap: wrap;
     }
 
-        .expense-table th,
-        .expense-table td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #e2e8f0;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        .expense-table th {
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .expense-table td {
-            color: #334155;
-            font-size: 14px;
-        }
-
-        .expense-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .expense-table td strong {
-            color: #0f172a;
-        }
-
-        .expense-table .amount-column {
-            text-align: right;
-            white-space: nowrap;
-        }
-
-    .expense-total {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 24px;
-        padding: 18px 12px 0;
-        margin-top: 8px;
-        border-top: 1px solid #e2e8f0;
+    .summary-facts strong {
+        font-size: 14px;
     }
 
-        .expense-total span {
-            color: #64748b;
-            font-size: 14px;
-        }
+    .price-line {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
 
-        .expense-total strong {
-            color: #0f172a;
-            font-size: 18px;
-        }
-
-    @media (max-width: 650px) {
-        .expense-table {
-            min-width: 650px;
-        }
-
-        .expense-total {
-            justify-content: space-between;
-            gap: 12px;
-        }
+    .history-item {
+        align-items: flex-start;
     }
 }

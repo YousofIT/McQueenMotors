@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-
-using System.Threading.Tasks;
+﻿
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -26,15 +22,27 @@ public class TokenService : ITokenService
         string userId,
         string name,
         string email,
-        string role)
+        string role,
+        string securityStamp,
+        bool mustChangePassword)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, userId),
+
             new(ClaimTypes.NameIdentifier, userId),
+
             new(ClaimTypes.Name, name),
+
             new(ClaimTypes.Email, email),
-            new(ClaimTypes.Role, role)
+
+            new(ClaimTypes.Role, role),
+
+            new("security_stamp", securityStamp),
+
+            new(
+                "must_change_password",
+                mustChangePassword ? "true" : "false")
         };
 
         var key = new SymmetricSecurityKey(

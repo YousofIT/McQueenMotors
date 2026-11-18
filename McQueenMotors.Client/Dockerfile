@@ -5,11 +5,18 @@ WORKDIR /src
 
 # Restore
 COPY McQueenMotors.Client/McQueenMotors.Client.csproj McQueenMotors.Client/
-RUN dotnet restore McQueenMotors.Client/McQueenMotors.Client.csproj
+
+RUN dotnet restore McQueenMotors.Client/McQueenMotors.Client.csproj \
+    --source https://api.nuget.org/v3/index.json \
+    --disable-parallel
 
 # Publish
 COPY McQueenMotors.Client/ McQueenMotors.Client/
-RUN dotnet publish McQueenMotors.Client/McQueenMotors.Client.csproj -c Release -o /app/publish
+
+RUN dotnet publish McQueenMotors.Client/McQueenMotors.Client.csproj \
+    -c Release \
+    -o /app/publish \
+    --no-restore
 
 # Docker config
 RUN cp /app/publish/wwwroot/appsettings.Docker.json /app/publish/wwwroot/appsettings.json

@@ -1,119 +1,254 @@
+
 .create-sale-page {
-    max-width: 900px;
+    width: 100%;
+    max-width: 1450px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 56px 28px 32px;
 }
 
+/* Overskrift */
+
 .page-header {
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
     .page-header h1 {
-        margin: 0 0 6px;
-        font-size: 30px;
+        margin: 0;
+        color: #1f2937;
+        font-size: 28px;
         font-weight: 700;
-        color: #0f172a;
     }
 
     .page-header p {
-        margin: 0;
+        margin: 5px 0 0;
         color: #64748b;
+        font-size: 13px;
     }
 
+/* Tilbage til bilen */
+
+.page-toolbar {
+    margin-bottom: 18px;
+}
+
 .back-button {
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin-bottom: 16px;
-    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    padding: 10px 14px;
+    font-size: 13px;
     font-weight: 600;
-    color: #475569;
     cursor: pointer;
 }
 
     .back-button:hover {
-        text-decoration: underline;
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #1d4ed8;
     }
 
-.sale-summary {
+/* To kolonner */
+
+.sale-layout {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
 }
 
-.summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding: 20px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-}
+/* Fælles kort */
 
-    .summary-item span {
-        font-size: 13px;
-        color: #64748b;
-    }
-
-    .summary-item strong {
-        font-size: 21px;
-        color: #0f172a;
-    }
-
+.car-card,
 .form-card,
 .state-card {
-    padding: 24px;
-    margin-bottom: 24px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border-radius: 12px;
+    padding: 20px;
 }
 
-.card-header {
-    padding-bottom: 18px;
-    margin-bottom: 22px;
+.section-title {
+    margin: 0 0 16px;
+    padding: 11px 12px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Bilens billede */
+
+.car-photo {
+    width: 100%;
+    height: 210px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5e7eb;
+}
+
+.car-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.car-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Bilens navn og mærkater */
+
+.car-name {
+    margin: 16px 0 10px;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.car-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+    .car-tags span {
+        padding: 6px 10px;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 5px;
+        font-size: 12px;
+    }
+
+/* Biloplysninger */
+
+.car-info {
+    width: 100%;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 3px;
     border-bottom: 1px solid #e2e8f0;
 }
 
-    .card-header h2,
-    .state-card h2 {
-        margin: 0 0 6px;
-        font-size: 19px;
-        color: #0f172a;
-    }
-
-    .card-header p,
-    .state-card p {
-        margin: 0;
+    .info-row > span:first-child {
         color: #64748b;
+        font-size: 13px;
     }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    .info-row strong {
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+    }
+
+.total-row {
+    border-top: 1px solid #cbd5e1;
+    background: #f8fafc;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+    .total-row > span:first-child,
+    .total-row strong {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+/* Status */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-preparation {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-stock {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-reserved {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-sold {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+/* Beskrivelse */
+
+.description-row {
+    align-items: flex-start;
+    border-bottom: none;
+}
+
+    .description-row p {
+        max-width: 65%;
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.6;
+        text-align: right;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+/* Salgsformular */
+
+.sale-form {
+    min-width: 0;
 }
 
 .form-field {
     display: flex;
     flex-direction: column;
     gap: 7px;
+    margin-bottom: 20px;
 }
 
     .form-field label {
+        color: #334155;
         font-size: 14px;
         font-weight: 600;
-        color: #334155;
     }
+
+.required {
+    color: #dc2626;
+    font-weight: 700;
+}
 
 .form-control {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: 7px;
     background: #ffffff;
     color: #0f172a;
     font-size: 14px;
@@ -121,16 +256,24 @@
 }
 
     .form-control:focus {
-        border-color: #64748b;
-        box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.12);
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
+
+.form-field small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Salgspris med kr. */
 
 .price-input {
     position: relative;
 }
 
     .price-input .form-control {
-        padding-right: 45px;
+        padding-right: 55px;
     }
 
     .price-input span {
@@ -139,102 +282,244 @@
         right: 12px;
         transform: translateY(-50%);
         color: #64748b;
-        font-size: 14px;
+        font-size: 13px;
         pointer-events: none;
     }
 
-.profit-preview {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+/* Beregnet resultat */
+
+.result-box {
     margin-top: 24px;
     padding: 18px;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 9px;
     background: #f8fafc;
 }
 
-    .profit-preview span {
+    .result-box h3 {
+        margin: 0 0 15px;
+        color: #1f2937;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+.result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+    .result-row span {
+        color: #475569;
         font-size: 13px;
-        color: #64748b;
     }
 
-    .profit-preview strong {
-        font-size: 22px;
+    .result-row strong {
         color: #0f172a;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
-    .profit-preview small {
-        color: #64748b;
-        line-height: 1.5;
-    }
+/* Fortjeneste */
 
-.validation-message {
-    color: #b91c1c;
-    font-size: 13px;
+.profit-row {
+    margin-top: 5px;
+    padding-top: 16px;
+    border-top: 1px solid #cbd5e1;
 }
 
-.submit-error {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    border: 1px solid #fecaca;
+    .profit-row span {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .profit-row strong {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .profit-row .profit-positive {
+        color: #15803d;
+    }
+
+    .profit-row .profit-negative {
+        color: #dc2626;
+    }
+
+/* Information om salget */
+
+.sale-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #bfdbfe;
     border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 14px;
+    background: #eff6ff;
 }
+
+.notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sale-notice p {
+    margin: 0;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Knapper */
 
 .form-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
 }
 
 .primary-button,
 .secondary-button {
-    min-height: 42px;
-    padding: 10px 16px;
-    border-radius: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border-radius: 7px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
 
+/* Registrer salg - rød */
+
 .primary-button {
-    border: 1px solid #0f172a;
-    background: #0f172a;
+    background: #dc2626;
+    border: 1px solid #dc2626;
     color: #ffffff;
 }
 
+    .primary-button:hover:not(:disabled) {
+        background: #b91c1c;
+        border-color: #b91c1c;
+    }
+
+/* Annuller */
+
 .secondary-button {
-    border: 1px solid #cbd5e1;
     background: #ffffff;
+    border: 1px solid #cbd5e1;
     color: #334155;
 }
 
-.primary-button:hover:not(:disabled) {
-    opacity: 0.9;
+    .secondary-button:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+
+    .primary-button:disabled,
+    .secondary-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* Tastaturfokus */
+
+    .primary-button:focus-visible,
+    .secondary-button:focus-visible,
+    .back-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+/* Fejl og validering */
+
+::deep .validation-message {
+    color: #dc2626;
+    font-size: 12px;
 }
 
-.secondary-button:hover:not(:disabled) {
-    background: #f8fafc;
+::deep .invalid {
+    border-color: #dc2626;
 }
 
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.submit-error {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+/* Beskeder ved indlæsning */
+
+.state-card h2 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 20px;
+}
+
+.state-card p {
+    margin: 0 0 16px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Mindre skærme */
+
+@media (max-width: 1000px) {
+    .sale-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .car-photo {
+        height: 240px;
+    }
 }
 
 @media (max-width: 650px) {
     .create-sale-page {
-        padding: 20px 14px;
+        padding: 32px 14px 20px;
     }
 
-    .sale-summary,
-    .form-grid {
-        grid-template-columns: 1fr;
+    .page-header h1 {
+        font-size: 24px;
     }
+
+    .car-card,
+    .form-card,
+    .state-card {
+        padding: 15px;
+    }
+
+    .car-photo {
+        height: 180px;
+    }
+
+    .description-row {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+        .description-row p {
+            max-width: 100%;
+            text-align: left;
+        }
 
     .form-actions {
         flex-direction: column-reverse;

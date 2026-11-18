@@ -1,6 +1,8 @@
-﻿@inherits LayoutComponentBase
+﻿
+@inherits LayoutComponentBase
 
 @using Microsoft.AspNetCore.Components.Authorization
+@using McQueenMotors.Client.Pages
 
 <div class="page">
 
@@ -13,7 +15,6 @@
         <header class="top-row">
 
             <AuthorizeView>
-
                 <Authorized Context="authContext">
 
                     <div class="user-area">
@@ -31,7 +32,6 @@
                     </div>
 
                 </Authorized>
-
             </AuthorizeView>
 
         </header>
@@ -44,6 +44,8 @@
 
 </div>
 
+<!-- McQueen AI chatbot -->
+<AiChat />
 
 @code {
 

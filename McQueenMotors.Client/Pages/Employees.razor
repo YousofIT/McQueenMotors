@@ -1,0 +1,239 @@
+﻿@page "/employees"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+
+@using System.Globalization
+@using McQueenMotors.Client.Models
+@using McQueenMotors.Client.Services
+
+@inject AuthService AuthService
+@inject SaleService SaleService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Medarbejdere - McQueen Motors</PageTitle>
+
+<div class="employees-page">
+
+    <div class="employees-header">
+        <div>
+            <h1>Medarbejdere</h1>
+            <p>Overblik over medarbejdere og deres salg</p>
+        </div>
+
+        <button class="create-employee-button"
+                @onclick="CreateEmployee">
+            + Opret medarbejder
+        </button>
+    </div>
+
+    <div class="employees-card">
+
+        <div class="employees-filters">
+
+            <div class="filter-field">
+                <label>Søg medarbejder</label>
+                <input type="search"
+                       placeholder="Navn, brugernavn eller nummer..."
+                       @bind="searchText"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="filter-field">
+                <label>Status</label>
+                <select @bind="statusFilter">
+                    <option value="alle">Alle medarbejdere</option>
+                    <option value="aktive">Aktive</option>
+                    <option value="inaktive">Inaktive</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Sortér efter</label>
+                <select @bind="sortBy">
+                    <option value="navn">Navn A-Å</option>
+                    <option value="navn-omvendt">Navn Å-A</option>
+                    <option value="salg">Flest solgte biler</option>
+                    <option value="omsætning">Højeste omsætning</option>
+                    <option value="fortjeneste">Højeste fortjeneste</option>
+                    <option value="nyeste">Højeste medarbejdernummer</option>
+                    <option value="ældste">Laveste medarbejdernummer</option>
+                </select>
+            </div>
+
+        </div>
+
+        @if (isLoading)
+        {
+            <p class="table-message">Henter medarbejdere...</p>
+        }
+        else if (errorMessage != null)
+        {
+            <p class="table-message error-message">@errorMessage</p>
+        }
+        else if (!FilteredEmployees.Any())
+        {
+            <p class="table-message">Ingen medarbejdere fundet.</p>
+        }
+        else
+        {
+            <table class="employees-table">
+
+                <thead>
+                    <tr>
+                        <th>Nr.</th>
+                        <th>Medarbejder</th>
+                        <th>Status</th>
+                        <th>Solgte biler</th>
+                        <th>Omsætning</th>
+                        <th>Fortjeneste</th>
+                        <th>Handling</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var employee in FilteredEmployees)
+                    {
+                        var stats = GetStatistics(employee.Id);
+
+                        <tr>
+                            <td data-label="Nr.">
+                                @(employee.EmployeeNumber?.ToString() ?? "–")
+                            </td>
+
+                            <td data-label="Medarbejder">
+                                <strong>@employee.Name</strong>
+                                <span class="employee-subtext">
+                                    @employee.UserName
+                                    · @(employee.Role == "Admin" ? "Administrator" : "Medarbejder")
+                                </span>
+                            </td>
+
+                            <td data-label="Status">
+                                <span class="@(employee.IsActive ? "status-active" : "status-inactive")">
+                                    @(employee.IsActive ? "Aktiv" : "Inaktiv")
+                                </span>
+                            </td>
+
+                            <td data-label="Solgte biler">
+                                @stats.Count
+                            </td>
+
+                            <td data-label="Omsætning">
+                                @FormatPrice(stats.Revenue)
+                            </td>
+
+                            <td data-label="Fortjeneste">
+                                <span class="@(stats.Profit >= 0 ? "profit-positive" : "profit-negative")">
+                                    @FormatPrice(stats.Profit)
+                                </span>
+                            </td>
+
+                            <td data-label="Handling">
+                                <button class="view-employee-button"
+                                        @onclick="() => ViewEmployee(employee.Id)">
+                                    Se medarbejder
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<EmployeeModel> employees = new();
+    private List<SaleModel> sales = new();
+
+    private string searchText = "";
+    private string statusFilter = "alle";
+    private string sortBy = "navn";
+
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            employees = await AuthService.GetEmployeesAsync();
+            sales = (await SaleService.GetAllAsync()).ToList();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke hente medarbejdere fra serveren.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private IEnumerable<EmployeeModel> FilteredEmployees
+    {
+        get
+        {
+            var result = employees.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                var search = searchText.Trim();
+
+                result = result.Where(e =>
+                    e.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    (e.UserName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (e.Email?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (e.EmployeeNumber?.ToString().Contains(search) ?? false));
+            }
+
+            if (statusFilter == "aktive")
+                result = result.Where(e => e.IsActive);
+
+            if (statusFilter == "inaktive")
+                result = result.Where(e => !e.IsActive);
+
+            var danishComparer = StringComparer.Create(
+                new CultureInfo("da-DK"), true);
+
+            return sortBy switch
+            {
+                "navn-omvendt" => result.OrderByDescending(e => e.Name, danishComparer),
+                "salg" => result.OrderByDescending(e => GetStatistics(e.Id).Count),
+                "omsætning" => result.OrderByDescending(e => GetStatistics(e.Id).Revenue),
+                "fortjeneste" => result.OrderByDescending(e => GetStatistics(e.Id).Profit),
+                "nyeste" => result.OrderByDescending(e => e.EmployeeNumber),
+                "ældste" => result.OrderBy(e => e.EmployeeNumber),
+                _ => result.OrderBy(e => e.Name, danishComparer)
+            };
+        }
+    }
+
+    private (int Count, decimal Revenue, decimal Profit) GetStatistics(string employeeId)
+    {
+        var employeeSales = sales
+            .Where(s => s.EmployeeId == employeeId)
+            .ToList();
+
+        return (
+            employeeSales.Count,
+            employeeSales.Sum(s => s.SalePrice),
+            employeeSales.Sum(s => s.Profit)
+        );
+    }
+
+    private static string FormatPrice(decimal price)
+    {
+        return price.ToString("N0", new CultureInfo("da-DK")) + " kr.";
+    }
+
+    private void CreateEmployee()
+    {
+        NavigationManager.NavigateTo("/employees/create");
+    }
+
+    private void ViewEmployee(string id)
+    {
+        NavigationManager.NavigateTo($"/employees/{Uri.EscapeDataString(id)}");
+    }
+}

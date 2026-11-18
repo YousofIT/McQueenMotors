@@ -9,6 +9,7 @@
 <PageTitle>Rapport - McQueen Motors</PageTitle>
 
 <div class="report-page">
+
     <div class="report-header">
         <div>
             <h1>Salgsrapport</h1>
@@ -17,9 +18,12 @@
     </div>
 
     <section class="report-card filter-card">
+
         <div class="filter-grid">
+
             <div class="form-group">
                 <label for="fromDate">Fra dato</label>
+
                 <input id="fromDate"
                        type="date"
                        class="form-control"
@@ -28,6 +32,7 @@
 
             <div class="form-group">
                 <label for="toDate">Til dato</label>
+
                 <input id="toDate"
                        type="date"
                        class="form-control"
@@ -35,7 +40,9 @@
             </div>
 
             <div class="filter-actions">
-                <button class="btn btn-primary"
+
+                <button type="button"
+                        class="btn btn-primary"
                         @onclick="LoadReport"
                         disabled="@isLoading">
                     @(isLoading ? "Indlæser..." : "Vis rapport")
@@ -43,20 +50,24 @@
 
                 @if (report is not null)
                 {
-                    <button class="btn btn-outline-secondary"
+                    <button type="button"
+                            class="btn btn-outline-secondary"
                             @onclick="DownloadPdf">
                         Hent PDF
                     </button>
                 }
+
             </div>
+
         </div>
 
         @if (!string.IsNullOrWhiteSpace(errorMessage))
         {
-            <div class="alert alert-danger mt-3">
+            <div class="alert alert-danger mt-3" role="alert">
                 @errorMessage
             </div>
         }
+
     </section>
 
     @if (report is not null)
@@ -71,28 +82,127 @@
         </div>
 
         <div class="summary-grid">
-            <div class="report-card summary-card">
-                <span>Solgte biler</span>
-                <strong>@report.TotalSoldCars</strong>
+
+            <div class="report-card summary-card summary-sales">
+
+                <div class="summary-icon car-icon">
+                    <span class="car-emoji" aria-hidden="true">🚗</span>
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Solgte biler</span>
+
+                    <strong class="summary-value">
+                        @report.TotalSoldCars
+                    </strong>
+
+                    <small>I den valgte periode</small>
+
+                </div>
+
             </div>
 
-            <div class="report-card summary-card">
-                <span>Omsætning</span>
-                <strong>@FormatCurrency(report.TotalRevenue)</strong>
+            <div class="report-card summary-card summary-revenue">
+
+                <div class="summary-icon revenue-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <ellipse cx="12" cy="5" rx="8" ry="3" />
+                        <path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+                        <path d="M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5" />
+                        <path d="M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Omsætning</span>
+
+                    <strong class="summary-value">
+                        @FormatCurrency(report.TotalRevenue)
+                    </strong>
+
+                    <small>Samlede salgspriser</small>
+
+                </div>
+
             </div>
 
-            <div class="report-card summary-card">
-                <span>Samlede omkostninger</span>
-                <strong>@FormatCurrency(report.TotalCosts)</strong>
+            <div class="report-card summary-card summary-costs">
+
+                <div class="summary-icon costs-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="M3 10h18" />
+                        <path d="M7 15h3" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Samlede omkostninger</span>
+
+                    <strong class="summary-value">
+                        @FormatCurrency(report.TotalCosts)
+                    </strong>
+
+                    <small>Indkøb + omkostninger ved salg</small>
+
+                </div>
+
             </div>
 
-            <div class="report-card summary-card">
-                <span>Fortjeneste</span>
-                <strong>@FormatCurrency(report.TotalProfit)</strong>
+            <div class="report-card summary-card summary-profit">
+
+                <div class="summary-icon profit-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M4 17l6-6 4 4 6-8" />
+                        <path d="M16 7h4v4" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Fortjeneste</span>
+
+                    <strong class="summary-value @(report.TotalProfit < 0 ? "profit-negative" : "")">
+                        @FormatCurrency(report.TotalProfit)
+                    </strong>
+
+                    <small>Omsætning minus kostpris</small>
+
+                </div>
+
             </div>
+
         </div>
 
         <section class="report-card sales-card">
+
             <div class="card-heading">
                 <div>
                     <h2>Salg</h2>
@@ -109,7 +219,9 @@
             else
             {
                 <div class="table-responsive">
+
                     <table class="report-table">
+
                         <thead>
                             <tr>
                                 <th>Bil</th>
@@ -122,11 +234,15 @@
                         </thead>
 
                         <tbody>
+
                             @foreach (var sale in report.Sales)
                             {
                                 <tr>
+
                                     <td>
-                                        <strong>@sale.CarName</strong>
+                                        <strong class="car-name">
+                                            @sale.CarName
+                                        </strong>
                                     </td>
 
                                     <td>
@@ -138,29 +254,40 @@
                                     </td>
 
                                     <td>
-                                        @FormatCurrency(sale.SalePrice)
+                                        <strong class="sale-price">
+                                            @FormatCurrency(sale.SalePrice)
+                                        </strong>
                                     </td>
 
                                     <td>
-                                        @FormatCurrency(sale.TotalCost)
+                                        <strong class="sale-cost">
+                                            @FormatCurrency(sale.TotalCost)
+                                        </strong>
                                     </td>
 
                                     <td>
-                                        <strong>
+                                        <strong class="sale-profit @(sale.Profit < 0 ? "negative" : "")">
                                             @FormatCurrency(sale.Profit)
                                         </strong>
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
+
                     </table>
+
                 </div>
             }
+
         </section>
     }
+
 </div>
 
 @code {
+
     private DateTime fromDate =
         new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
@@ -169,7 +296,6 @@
     private ReportModel? report;
 
     private bool isLoading;
-
     private string? errorMessage;
 
     private async Task LoadReport()
@@ -182,7 +308,6 @@
                 "Fra-dato må ikke være efter til-dato.";
 
             report = null;
-
             return;
         }
 
@@ -224,6 +349,7 @@
         catch (HttpRequestException)
         {
             errorMessage =
+
                 "PDF-rapporten kunne ikke hentes.";
         }
     }

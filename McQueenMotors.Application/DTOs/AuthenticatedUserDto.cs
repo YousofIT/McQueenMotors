@@ -1,15 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace McQueenMotors.Application.DTOs;
 
 public class AuthenticatedUserDto
 {
     public string Id { get; set; } = string.Empty;
+
     public string Name { get; set; } = string.Empty;
+
     public string Email { get; set; } = string.Empty;
+
     public string Role { get; set; } = string.Empty;
+
+    public string SecurityStamp { get; set; } = string.Empty;
+
+    public bool MustChangePassword { get; set; }
 }

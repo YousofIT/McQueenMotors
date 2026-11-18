@@ -1,194 +1,572 @@
+
 .create-expense-page {
-    max-width: 1000px;
+    width: 100%;
+    max-width: 1500px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 2px 8px 12px;
 }
 
 .page-header {
-    margin-bottom: 24px;
+    position: relative;
+    top: -26px;
+    margin-bottom: -18px;
 }
 
     .page-header h1 {
-        margin: 0 0 6px;
-        font-size: 30px;
+        margin: 0;
+        color: #1f2937;
+        font-size: 26px;
         font-weight: 700;
-        color: #0f172a;
+        line-height: 1.2;
     }
 
     .page-header p {
-        margin: 0;
+        margin: 3px 0 0;
         color: #64748b;
+        font-size: 13px;
     }
 
+.page-toolbar {
+    margin-bottom: 9px;
+}
+
 .back-button {
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin-bottom: 16px;
-    font-size: 14px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
     font-weight: 600;
-    color: #475569;
     cursor: pointer;
 }
 
     .back-button:hover {
-        text-decoration: underline;
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #1d4ed8;
     }
 
-.form-card,
-.state-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 24px;
-    margin-bottom: 24px;
+.expense-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
 }
 
-.card-header {
-    padding-bottom: 18px;
-    margin-bottom: 22px;
+.car-card,
+.form-card,
+.state-card {
+    min-width: 0;
+    padding: 12px 15px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.section-title {
+    margin: 0 0 10px;
+    padding: 8px 11px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.car-card {
+    display: grid;
+    grid-template-columns: 195px minmax(0, 1fr);
+    grid-template-areas:
+        "title title"
+        "photo name"
+        "photo tags"
+        "photo info";
+    grid-template-rows: auto auto auto 1fr;
+    gap: 8px 15px;
+    align-items: start;
+}
+
+    .car-card .section-title {
+        grid-area: title;
+        margin-bottom: 2px;
+    }
+
+.car-photo {
+    grid-area: photo;
+    width: 100%;
+    height: 155px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5e7eb;
+}
+
+.car-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.car-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #e5e7eb;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+.car-name {
+    grid-area: name;
+    min-width: 0;
+    margin: 0;
+    color: #0f172a;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.car-tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+}
+
+    .car-tags span {
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+    }
+
+.car-info {
+    grid-area: info;
+    width: 100%;
+    min-width: 0;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+    padding: 6px 2px;
     border-bottom: 1px solid #e2e8f0;
 }
 
-    .card-header h2,
-    .state-card h2 {
-        margin: 0 0 6px;
-        font-size: 19px;
-        color: #0f172a;
-    }
-
-    .card-header p,
-    .state-card p {
-        margin: 0;
+    .info-row > span:first-child {
         color: #64748b;
+        font-size: 12px;
     }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    .info-row strong {
+        color: #1f2937;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+.total-row {
+    padding: 7px 8px;
+    border-top: 1px solid #cbd5e1;
+    background: #f8fafc;
+}
+
+    .total-row > span:first-child,
+    .total-row strong {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-preparation {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-stock {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-reserved {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-sold {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.description-row {
+    align-items: flex-start;
+    border-bottom: none;
+}
+
+    .description-row p {
+        max-width: 60%;
+        margin: 0;
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: right;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+.expense-form {
+    min-width: 0;
 }
 
 .form-field {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 4px;
+    margin-bottom: 9px;
+    min-width: 0;
 }
 
     .form-field label {
-        font-size: 14px;
-        font-weight: 600;
         color: #334155;
+        font-size: 13px;
+        font-weight: 600;
     }
 
-.form-control {
+.required {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.form-control,
+.create-expense-page ::deep .form-control {
     width: 100%;
-    min-height: 42px;
-    padding: 10px 12px;
+    min-width: 0;
+    min-height: 37px;
+    padding: 7px 10px;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: 6px;
     background: #ffffff;
     color: #0f172a;
-    font-size: 14px;
+    font-size: 13px;
     outline: none;
 }
 
-    .form-control:focus {
-        border-color: #64748b;
-        box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.12);
+    .form-control:focus,
+    .create-expense-page ::deep .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
+
+    .form-control::placeholder,
+    .create-expense-page ::deep .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+.description-input,
+.create-expense-page ::deep .description-input {
+    height: 61px;
+    min-height: 61px;
+    resize: vertical;
+}
 
 .price-input {
     position: relative;
 }
 
-    .price-input .form-control {
-        padding-right: 45px;
+    .price-input .form-control,
+    .price-input ::deep .form-control {
+        padding-right: 48px;
     }
 
     .price-input span {
         position: absolute;
-        right: 12px;
         top: 50%;
+        right: 11px;
         transform: translateY(-50%);
         color: #64748b;
-        font-size: 14px;
+        font-size: 12px;
         pointer-events: none;
     }
 
-.description-section {
-    margin-top: 20px;
-}
-
-.description-field {
-    min-height: 120px;
-    resize: vertical;
-}
-
-.validation-message {
-    color: #b91c1c;
-    font-size: 13px;
-}
-
-.submit-error {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    border: 1px solid #fecaca;
+.result-box {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 14px;
+    background: #f8fafc;
+}
+
+    .result-box h3 {
+        margin: 0 0 6px;
+        color: #1f2937;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+.result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+}
+
+    .result-row span {
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .result-row strong {
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+.total-result {
+    margin-top: 4px;
+    padding-top: 9px;
+    border-top: 1px solid #cbd5e1;
+}
+
+    .total-result span {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .total-result strong {
+        color: #d97706;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+.expense-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 10px;
+    padding: 10px 11px;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    background: #eff6ff;
+}
+
+.notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.expense-notice p {
+    margin: 0;
+    color: #1e40af;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .form-actions {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
+    margin-top: 11px;
 }
 
 .primary-button,
 .secondary-button {
-    min-height: 42px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 14px;
+    min-height: 37px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .primary-button {
-    border: 1px solid #0f172a;
-    background: #0f172a;
+    background: #d97706;
+    border: 1px solid #d97706;
     color: #ffffff;
 }
 
+    .primary-button:hover:not(:disabled) {
+        background: #b45309;
+        border-color: #b45309;
+    }
+
 .secondary-button {
-    border: 1px solid #cbd5e1;
     background: #ffffff;
+    border: 1px solid #cbd5e1;
     color: #334155;
 }
 
-.primary-button:hover:not(:disabled) {
-    opacity: 0.9;
-}
-
-.secondary-button:hover:not(:disabled) {
-    background: #f8fafc;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-@media (max-width: 700px) {
-    .create-expense-page {
-        padding: 20px 14px;
+    .secondary-button:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: #94a3b8;
     }
 
-    .form-grid {
+    .primary-button:disabled,
+    .secondary-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .primary-button:focus-visible,
+    .secondary-button:focus-visible,
+    .back-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+.create-expense-page ::deep .validation-message {
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.create-expense-page ::deep .invalid {
+    border-color: #dc2626;
+}
+
+.submit-error {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.state-card h2 {
+    margin: 0 0 7px;
+    color: #0f172a;
+    font-size: 19px;
+}
+
+.state-card p {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 1250px) {
+    .car-card {
         grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "photo"
+            "name"
+            "tags"
+            "info";
+    }
+
+    .car-photo {
+        height: 175px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .expense-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .car-card {
+        grid-template-columns: 195px minmax(0, 1fr);
+        grid-template-areas:
+            "title title"
+            "photo name"
+            "photo tags"
+            "photo info";
+    }
+
+    .car-photo {
+        height: 155px;
+    }
+}
+
+@media (max-width: 650px) {
+    .create-expense-page {
+        padding: 8px 10px 18px;
+    }
+
+    .page-header {
+        position: static;
+        margin-bottom: 10px;
+    }
+
+        .page-header h1 {
+            font-size: 24px;
+        }
+
+    .expense-layout {
+        gap: 12px;
+    }
+
+    .car-card,
+    .form-card,
+    .state-card {
+        padding: 12px;
+    }
+
+    .car-card {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "photo"
+            "name"
+            "tags"
+            "info";
+    }
+
+    .car-photo {
+        height: 170px;
+    }
+
+    .car-name {
+        font-size: 20px;
+    }
+
+    .description-row {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .description-row p {
+            max-width: 100%;
+            text-align: left;
+        }
+
+    .result-row {
+        flex-wrap: wrap;
     }
 
     .form-actions {

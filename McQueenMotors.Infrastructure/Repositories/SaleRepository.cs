@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 using McQueenMotors.Application.Interfaces;
 using McQueenMotors.Domain.Entities;
 using McQueenMotors.Infrastructure.Data;
@@ -22,8 +17,7 @@ public class SaleRepository : ISaleRepository
 
     public async Task<IEnumerable<Sale>> GetAllAsync()
     {
-        return await _context.Sales
-            .ToListAsync();
+        return await _context.Sales.ToListAsync();
     }
 
     public async Task<Sale?> GetByIdAsync(int id)

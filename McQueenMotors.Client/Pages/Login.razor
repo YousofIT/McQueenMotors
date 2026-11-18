@@ -1,6 +1,7 @@
 ﻿@page "/login"
 @layout LoginLayout
 
+@using System.IdentityModel.Tokens.Jwt
 @using McQueenMotors.Client.Layout
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
@@ -15,6 +16,7 @@
 
         <!-- LOGO -->
         <div class="login-brand">
+
             <div class="brand-car">
                 <svg viewBox="0 0 220 55"
                      xmlns="http://www.w3.org/2000/svg"
@@ -64,6 +66,7 @@
                 <span>•</span>
                 <span>BILER</span>
             </div>
+
         </div>
 
         <!-- HEADER -->
@@ -77,27 +80,36 @@
 
             <DataAnnotationsValidator />
 
-            <!-- EMAIL -->
+            <!-- BRUGERNAVN ELLER E-MAIL -->
             <div class="form-group">
-                <label for="email">E-mail</label>
+
+                <label for="loginIdentifier">
+                    Brugernavn eller e-mail
+                </label>
 
                 <div class="input-wrapper @(HasLoginError ? "input-error" : "")">
+
                     <i class="bi bi-person input-icon"></i>
 
-                    <InputText id="email"
+                    <InputText id="loginIdentifier"
                                class="login-input"
-                               type="email"
-                               placeholder="Indtast e-mail"
+                               type="text"
+                               placeholder="Indtast brugernavn eller e-mail"
                                autocomplete="username"
                                @bind-Value="loginModel.Email" />
+
                 </div>
             </div>
 
-            <!-- PASSWORD -->
+            <!-- ADGANGSKODE -->
             <div class="form-group">
-                <label for="password">Adgangskode</label>
+
+                <label for="password">
+                    Adgangskode
+                </label>
 
                 <div class="input-wrapper @(HasLoginError ? "input-error" : "")">
+
                     <i class="bi bi-lock input-icon"></i>
 
                     <InputText id="password"
@@ -110,27 +122,89 @@
                     <button type="button"
                             class="password-toggle"
                             title="Vis eller skjul adgangskode"
+                            aria-label="Vis eller skjul adgangskode"
+                            aria-pressed="@showPassword"
                             @onclick="TogglePassword">
 
-                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                        @if (showPassword)
+                        {
+                            <!-- SKJUL ADGANGSKODE -->
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="20"
+                                 height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="#64748b"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M10.6 4.2A11 11 0 0 1 12 4
+                                c5 0 9 4 10 8
+                                a12.5 12.5 0 0 1-2.2 3.4" />
+
+                                <path d="M6.6 6.6C4.5 8 3 10 2 12
+                                c1 4 5 8 10 8
+                                a10.5 10.5 0 0 0 5.4-1.4" />
+
+                                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+
+                                <path d="M3 3l18 18" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <!-- VIS ADGANGSKODE -->
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="20"
+                                 height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="#64748b"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M2 12s3.5-7 10-7
+                                10 7 10 7
+                                -3.5 7-10 7
+                                S2 12 2 12Z" />
+
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        }
+
                     </button>
                 </div>
             </div>
 
-            <!-- LOGIN ERROR -->
+            <!-- HUSK MIG -->
+            <div class="login-options">
+
+                <label class="remember-option">
+                    <input type="checkbox" @bind="rememberMe" />
+                    <span>Husk mig</span>
+                </label>
+
+            </div>
+
+            <!-- LOGIN FEJL -->
             @if (!string.IsNullOrWhiteSpace(errorMessage))
             {
-                <div class="login-error">
+                <div class="login-error" role="alert">
                     @errorMessage
                 </div>
             }
 
-            <!-- BUTTON -->
+            <!-- LOG IND -->
             <button type="submit"
                     class="login-button"
                     disabled="@isLoading">
 
                 @(isLoading ? "Logger ind..." : "Log ind")
+
             </button>
 
         </EditForm>
@@ -151,6 +225,9 @@
     private bool isLoading;
     private bool showPassword;
 
+    // Husk mig er slået til som standard.
+    private bool rememberMe = true;
+
     private bool HasLoginError =>
         !string.IsNullOrWhiteSpace(errorMessage);
 
@@ -164,28 +241,59 @@
 
     private async Task HandleLogin()
     {
+        if (isLoading)
+            return;
+
         errorMessage = null;
         isLoading = true;
 
         try
         {
-            var result = await AuthService.LoginAsync(loginModel);
+            var result = await AuthService.LoginAsync(
+                loginModel,
+                rememberMe);
 
             if (result is null)
             {
-                errorMessage = "Forkert e-mail eller adgangskode.";
+                errorMessage =
+                    "Forkert brugernavn, e-mail eller adgangskode.";
+
                 return;
             }
 
-            NavigationManager.NavigateTo("/");
+            // Undersøg om administratoren har nulstillet
+            // medarbejderens adgangskode.
+            var jwt = new JwtSecurityTokenHandler()
+                .ReadJwtToken(result.Token);
+
+            var mustChangePassword = jwt.Claims.Any(
+                claim =>
+                    claim.Type == "must_change_password" &&
+                    claim.Value == "true");
+
+            if (mustChangePassword)
+            {
+                // Midlertidig adgangskode.
+                // Medarbejderen skal vælge sin egen kode.
+                NavigationManager.NavigateTo(
+                    "/change-password",
+                    replace: true);
+            }
+            else
+            {
+                // Almindeligt login.
+                NavigationManager.NavigateTo("/");
+            }
         }
         catch (HttpRequestException)
         {
-            errorMessage = "Der kunne ikke oprettes forbindelse til serveren.";
+            errorMessage =
+                "Der kunne ikke oprettes forbindelse til serveren.";
         }
         catch (Exception)
         {
-            errorMessage = "Der opstod en fejl under login. Prøv igen.";
+            errorMessage =
+                "Der opstod en fejl under login. Prøv igen.";
         }
         finally
         {

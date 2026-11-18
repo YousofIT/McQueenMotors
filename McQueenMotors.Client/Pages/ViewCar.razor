@@ -1,8 +1,10 @@
 ﻿@page "/cars/{Id:int}"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
 @using McQueenMotors.Client.Enums
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+
 @inject CarService CarService
 @inject ExpenseService ExpenseService
 @inject SaleService SaleService
@@ -26,8 +28,7 @@
             <h2>Der opstod en fejl</h2>
             <p>@errorMessage</p>
 
-            <button class="secondary-button"
-                    @onclick="GoBack">
+            <button class="secondary-button" @onclick="GoBack">
                 Tilbage til biler
             </button>
         </div>
@@ -36,13 +37,9 @@
     {
         <div class="state-card">
             <h2>Bilen blev ikke fundet</h2>
+            <p>Bilen findes ikke eller er blevet slettet.</p>
 
-            <p>
-                Bilen findes ikke eller er blevet slettet.
-            </p>
-
-            <button class="secondary-button"
-                    @onclick="GoBack">
+            <button class="secondary-button" @onclick="GoBack">
                 Tilbage til biler
             </button>
         </div>
@@ -50,37 +47,35 @@
     else
     {
         <div class="page-header">
-            <div>
-                <button type="button"
-                        class="back-button"
-                        @onclick="GoBack">
-                    ← Tilbage til biler
-                </button>
-
-                <div class="title-row">
-                    <div>
-                        <h1>@car.Brand @car.Model</h1>
-
-                        <p>
-                            @car.Year · @car.RegistrationNumber
-                        </p>
-                    </div>
-
-                    <span class="status-badge @GetStatusClass(car.Status)">
-                        @GetStatusText(car.Status)
-                    </span>
-                </div>
-            </div>
+            <h1>Se bil</h1>
+            <p>Biler / Se bil</p>
         </div>
 
-        <div class="car-overview">
+        <div class="page-toolbar">
+
+            <button class="back-button" @onclick="GoBack">
+                ← Tilbage til biler
+            </button>
+
+            @if (car.Status != CarStatus.Sold)
+            {
+                <div class="toolbar-actions">
+                    <button class="secondary-button" @onclick="EditCar">
+                        Rediger
+                    </button>
+                </div>
+            }
+
+        </div>
+
+        <div class="car-summary">
 
             <div class="car-image-card">
+
                 @if (string.IsNullOrWhiteSpace(car.ImagePath))
                 {
                     <div class="car-placeholder">
-                        <span>Bil</span>
-                        <p>Intet billede uploadet</p>
+                        Intet billede
                     </div>
                 }
                 else
@@ -89,325 +84,415 @@
                          alt="@($"{car.Brand} {car.Model}")"
                          class="car-image" />
                 }
-            </div>
-
-            <div class="price-overview">
-
-                <div class="price-card">
-                    <span>Købspris</span>
-                    <strong>
-                        @FormatPrice(car.PurchasePrice)
-                    </strong>
-                </div>
-
-                @if (sale is not null)
-                {
-                    <div class="price-card">
-                        <span>Faktisk salgspris</span>
-                        <strong>
-                            @FormatPrice(sale.SalePrice)
-                        </strong>
-                    </div>
-                }
-                else
-                {
-                    <div class="price-card">
-                        <span>Annonceret salgspris</span>
-                        <strong>
-                            @FormatPrice(car.ListingPrice)
-                        </strong>
-                    </div>
-                }
-
-                <div class="price-card">
-                    <span>Samlet kostpris</span>
-                    <strong>
-                        @FormatPrice(car.TotalCost)
-                    </strong>
-                </div>
-
-                @if (sale is not null)
-                {
-                    <div class="price-card">
-                        <span>Faktisk fortjeneste</span>
-                        <strong>
-                            @FormatPrice(sale.Profit)
-                        </strong>
-                    </div>
-                }
-                else
-                {
-                    <div class="price-card">
-                        <span>Forventet fortjeneste</span>
-                        <strong>
-                            @FormatPrice(
-                                car.ListingPrice - car.TotalCost)
-                        </strong>
-                    </div>
-                }
 
             </div>
-        </div>
 
-        @if (sale is not null)
-        {
-            <div class="details-card">
-                <div class="card-header">
-                    <h2>Salgsoplysninger</h2>
-                    <p>Registrerede oplysninger om salget</p>
-                </div>
+            <div class="summary-content">
 
-                <div class="details-grid">
+                <div class="summary-heading">
 
-                    <div class="detail-item">
-                        <span>Salgsdato</span>
-                        <strong>
-                            @sale.SaleDate.ToString("dd-MM-yyyy")
-                        </strong>
-                    </div>
+                    <div>
+                        <h2>@car.Brand @car.Model</h2>
 
-                    <div class="detail-item">
-                        <span>Faktisk salgspris</span>
-                        <strong>
-                            @FormatPrice(sale.SalePrice)
-                        </strong>
-                    </div>
+                        <div class="car-tags">
+                            <span>@car.RegistrationNumber</span>
+                            <span>@car.Year</span>
+                            <span>@GetFuelTypeText(car.FuelType)</span>
+                            <span>@GetTransmissionText(car.Transmission)</span>
 
-                    <div class="detail-item">
-                        <span>Samlet kostpris</span>
-                        <strong>
-                            @FormatPrice(car.TotalCost)
-                        </strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <span>Fortjeneste</span>
-                        <strong>
-                            @FormatPrice(sale.Profit)
-                        </strong>
-                    </div>
-
-                </div>
-            </div>
-        }
-
-        <div class="actions-card">
-            <div>
-                <h2>Handlinger</h2>
-
-                <p>
-                    Administrer bilen, omkostninger og salg.
-                </p>
-            </div>
-
-            <div class="action-buttons">
-
-                @if (car.Status != CarStatus.Sold)
-                {
-                    <button type="button"
-                            class="primary-button"
-                            @onclick="RegisterExpense">
-                        Registrer omkostning
-                    </button>
-
-                    <button type="button"
-                            class="primary-button"
-                            @onclick="RegisterSale">
-                        Registrer salg
-                    </button>
-
-                    <button type="button"
-                            class="secondary-button"
-                            @onclick="EditCar">
-                        Rediger
-                    </button>
-                }
-
-                <button type="button"
-                        class="danger-button"
-                        @onclick="DeleteCar">
-                    Slet
-                </button>
-
-            </div>
-        </div>
-
-        <div class="details-card">
-            <div class="card-header">
-                <h2>Biloplysninger</h2>
-                <p>Registrerede oplysninger om bilen</p>
-            </div>
-
-            <div class="details-grid">
-
-                <div class="detail-item">
-                    <span>Mærke</span>
-                    <strong>@car.Brand</strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Model</span>
-                    <strong>@car.Model</strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Årgang</span>
-                    <strong>@car.Year</strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Nummerplade</span>
-                    <strong>@car.RegistrationNumber</strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Kilometerstand</span>
-                    <strong>
-                        @car.Mileage.ToString("N0") km
-                    </strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Farve</span>
-                    <strong>@car.Color</strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Brændstof</span>
-                    <strong>
-                        @GetFuelTypeText(car.FuelType)
-                    </strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Gearkasse</span>
-                    <strong>
-                        @GetTransmissionText(car.Transmission)
-                    </strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Stelnummer</span>
-                    <strong>
-                        @(string.IsNullOrWhiteSpace(car.Vin)
-                            ? "Ikke angivet"
-                            : car.Vin)
-                    </strong>
-                </div>
-
-                <div class="detail-item">
-                    <span>Antal døre</span>
-                    <strong>
-                        @(car.NumberOfDoors?.ToString()
-                            ?? "Ikke angivet")
-                    </strong>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="details-card">
-            <div class="card-header">
-                <h2>Omkostninger</h2>
-                <p>Registrerede omkostninger på bilen</p>
-            </div>
-
-            @if (!expenses.Any())
-            {
-                <p class="empty-description">
-                    Der er endnu ikke registreret omkostninger
-                    på bilen.
-                </p>
-            }
-            else
-            {
-                <div class="expense-table-wrapper">
-                    <table class="expense-table">
-                        <thead>
-                            <tr>
-                                <th>Type</th>
-                                <th>Dato</th>
-                                <th>Leverandør</th>
-                                <th>Beskrivelse</th>
-                                <th class="amount-column">
-                                    Beløb
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var expense in
-                                expenses.OrderByDescending(x => x.Date))
+                            @if (!string.IsNullOrWhiteSpace(car.Color))
                             {
-                                <tr>
-                                    <td>
-                                        <strong>
-                                            @expense.Type
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        @expense.Date.ToString("dd-MM-yyyy")
-                                    </td>
-
-                                    <td>
-                                        @(string.IsNullOrWhiteSpace(
-                                            expense.Supplier)
-                                            ? "-"
-                                            : expense.Supplier)
-                                    </td>
-
-                                    <td>
-                                        @(string.IsNullOrWhiteSpace(
-                                            expense.Description)
-                                            ? "-"
-                                            : expense.Description)
-                                    </td>
-
-                                    <td class="amount-column">
-                                        @FormatPrice(expense.Amount)
-                                    </td>
-                                </tr>
+                                <span>@car.Color</span>
                             }
+                        </div>
+                    </div>
+
+                    <span class="status-badge @GetStatusClass(car.Status)">
+                        @GetStatusText(car.Status)
+                    </span>
+
+                </div>
+
+                <div class="summary-facts">
+
+                    <div>
+                        <span>Købspris</span>
+                        <strong>@FormatPrice(car.PurchasePrice)</strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            @(sale is not null
+                                ? "Faktisk salgspris"
+                                : "Annonceret salgspris")
+                        </span>
+
+                        <strong>
+                            @FormatPrice(sale is not null
+                                ? sale.SalePrice
+                                : car.ListingPrice)
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Samlet kostpris</span>
+                        <strong>@FormatPrice(car.TotalCost)</strong>
+                    </div>
+
+                    <div>
+                        <span>Kilometerstand</span>
+                        <strong>@car.Mileage.ToString("N0") km</strong>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="car-tabs">
+
+            <button class="@(activeTab == 0 ? "tab-button active" : "tab-button")"
+                    @onclick="() => activeTab = 0">
+                Detaljer
+            </button>
+
+            <button class="@(activeTab == 1 ? "tab-button active" : "tab-button")"
+                    @onclick="() => activeTab = 1">
+                Omkostninger
+            </button>
+
+            <button class="@(activeTab == 2 ? "tab-button active" : "tab-button")"
+                    @onclick="() => activeTab = 2">
+                Historik
+            </button>
+
+        </div>
+
+        @if (activeTab == 0)
+        {
+            <div class="details-layout">
+
+                <div class="details-card">
+
+                    <h3>Biloplysninger</h3>
+
+                    <table class="info-table">
+                        <tbody>
+
+                            <tr>
+                                <th>Mærke</th>
+                                <td>@car.Brand</td>
+                            </tr>
+
+                            <tr>
+                                <th>Model</th>
+                                <td>@car.Model</td>
+                            </tr>
+
+                            <tr>
+                                <th>Årgang</th>
+                                <td>@car.Year</td>
+                            </tr>
+
+                            <tr>
+                                <th>Nummerplade</th>
+                                <td>@car.RegistrationNumber</td>
+                            </tr>
+
+                            <tr>
+                                <th>Kilometerstand</th>
+                                <td>@car.Mileage.ToString("N0") km</td>
+                            </tr>
+
+                            <tr>
+                                <th>Brændstof</th>
+                                <td>@GetFuelTypeText(car.FuelType)</td>
+                            </tr>
+
+                            <tr>
+                                <th>Gearkasse</th>
+                                <td>@GetTransmissionText(car.Transmission)</td>
+                            </tr>
+
+                            <tr>
+                                <th>Farve</th>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(car.Color)
+                                        ? "Ikke angivet"
+                                        : car.Color)
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Stelnummer</th>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(car.Vin)
+                                        ? "Ikke angivet"
+                                        : car.Vin)
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Antal døre</th>
+                                <td>
+                                    @(car.NumberOfDoors?.ToString()
+                                        ?? "Ikke angivet")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Status</th>
+                                <td>@GetStatusText(car.Status)</td>
+                            </tr>
+
                         </tbody>
                     </table>
+
+                    <h3 class="description-heading">Beskrivelse</h3>
+
+                    @if (string.IsNullOrWhiteSpace(car.Description))
+                    {
+                        <p class="empty-description">
+                            Der er ikke tilføjet en beskrivelse.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="description">
+                            @car.Description
+                        </p>
+                    }
+
                 </div>
 
-                <div class="expense-total">
-                    <span>Omkostninger i alt</span>
+                <div class="details-side">
 
-                    <strong>
-                        @FormatPrice(
-                            expenses.Sum(x => x.Amount))
-                    </strong>
+                    <div class="details-card">
+
+                        <h3>Prisoverblik</h3>
+
+                        <div class="price-line">
+                            <span>Købspris</span>
+                            <strong>@FormatPrice(car.PurchasePrice)</strong>
+                        </div>
+
+                        <div class="price-line">
+                            <span>Registrerede omkostninger</span>
+                            <strong>
+                                @FormatPrice(expenses.Sum(x => x.Amount))
+                            </strong>
+                        </div>
+
+                        <div class="price-line price-total">
+                            <span>Samlet kostpris</span>
+                            <strong>@FormatPrice(car.TotalCost)</strong>
+                        </div>
+
+                        <div class="price-line">
+                            <span>
+                                @(sale is not null
+                                    ? "Faktisk salgspris"
+                                    : "Annonceret salgspris")
+                            </span>
+
+                            <strong>
+                                @FormatPrice(sale is not null
+                                    ? sale.SalePrice
+                                    : car.ListingPrice)
+                            </strong>
+                        </div>
+
+                        <div class="price-line price-total">
+                            <span>
+                                @(sale is not null
+                                    ? "Faktisk fortjeneste"
+                                    : "Forventet fortjeneste")
+                            </span>
+
+                            <strong>
+                                @FormatPrice(sale is not null
+                                    ? sale.Profit
+                                    : car.ListingPrice - car.TotalCost)
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="details-card">
+
+                        <h3>Handlinger</h3>
+
+                        @if (car.Status != CarStatus.Sold)
+                        {
+                            <div class="detail-actions">
+
+                                <button class="secondary-button"
+                                        @onclick="RegisterExpense">
+                                    Registrer omkostning
+                                </button>
+
+                                <button class="secondary-button"
+                                        @onclick="RegisterSale">
+                                    Registrer salg
+                                </button>
+
+                                <button class="secondary-button"
+                                        @onclick="EditCar">
+                                    Rediger bil
+                                </button>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="empty-description">
+                                Bilen er solgt. Salget kan ses under Historik.
+                            </p>
+                        }
+
+                    </div>
+
                 </div>
-            }
-        </div>
 
-        <div class="details-card">
-            <div class="card-header">
-                <h2>Beskrivelse</h2>
-                <p>Intern beskrivelse af bilen</p>
             </div>
+        }
+        else if (activeTab == 1)
+        {
+            <div class="details-card">
 
-            @if (string.IsNullOrWhiteSpace(car.Description))
-            {
-                <p class="empty-description">
-                    Der er ikke tilføjet en beskrivelse.
+                <h3>Omkostninger</h3>
+
+                @if (!expenses.Any())
+                {
+                    <p class="empty-description">
+                        Der er endnu ikke registreret omkostninger på bilen.
+                    </p>
+                }
+                else
+                {
+                    <div class="expense-table-wrapper">
+
+                        <table class="expense-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Dato</th>
+                                    <th>Leverandør</th>
+                                    <th>Beskrivelse</th>
+                                    <th class="amount-column">Beløb</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var expense in expenses.OrderByDescending(x => x.Date))
+                                {
+                                    <tr>
+                                        <td>@expense.Type</td>
+
+                                        <td>
+                                            @expense.Date.ToString("dd-MM-yyyy")
+                                        </td>
+
+                                        <td>
+                                            @(string.IsNullOrWhiteSpace(expense.Supplier)
+                                                ? "-"
+                                                : expense.Supplier)
+                                        </td>
+
+                                        <td>
+                                            @(string.IsNullOrWhiteSpace(expense.Description)
+                                                ? "-"
+                                                : expense.Description)
+                                        </td>
+
+                                        <td class="amount-column">
+                                            @FormatPrice(expense.Amount)
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="expense-total">
+                        <span>Omkostninger i alt</span>
+
+                        <strong>
+                            @FormatPrice(expenses.Sum(x => x.Amount))
+                        </strong>
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="details-card">
+
+                <h3>Historik</h3>
+
+                <p class="history-intro">
+                    Registrerede salg og omkostninger på bilen.
                 </p>
-            }
-            else
-            {
-                <p class="description">
-                    @car.Description
-                </p>
-            }
-        </div>
+
+                @if (sale is null && !expenses.Any())
+                {
+                    <p class="empty-description">
+                        Der er endnu ingen registrerede hændelser.
+                    </p>
+                }
+                else
+                {
+                    @if (sale is not null)
+                    {
+                        <div class="history-item">
+
+                            <div>
+                                <strong>Bil solgt</strong>
+                                <span>
+                                    @sale.SaleDate.ToString("dd-MM-yyyy")
+                                </span>
+                            </div>
+
+                            <strong>
+                                @FormatPrice(sale.SalePrice)
+                            </strong>
+
+                        </div>
+                    }
+
+                    @foreach (var expense in expenses.OrderByDescending(x => x.Date))
+                    {
+                        <div class="history-item">
+
+                            <div>
+                                <strong>Omkostning: @expense.Type</strong>
+                                <span>
+                                    @expense.Date.ToString("dd-MM-yyyy")
+                                </span>
+                            </div>
+
+                            <strong>
+                                @FormatPrice(expense.Amount)
+                            </strong>
+
+                        </div>
+                    }
+                }
+
+            </div>
+        }
     }
 
 </div>
 
 @code {
+
     [Parameter]
     public int Id { get; set; }
 
@@ -419,12 +504,16 @@
     private bool isLoading = true;
     private string? errorMessage;
 
+    private int activeTab = 0;
+
     protected override async Task OnParametersSetAsync()
     {
         isLoading = true;
         errorMessage = null;
+        car = null;
         sale = null;
         expenses.Clear();
+        activeTab = 0;
 
         try
         {
@@ -432,8 +521,7 @@
 
             if (car is not null)
             {
-                var carExpenses =
-                    await ExpenseService.GetByCarIdAsync(Id);
+                var carExpenses = await ExpenseService.GetByCarIdAsync(Id);
 
                 expenses = carExpenses.ToList();
 
@@ -467,7 +555,9 @@
 
     private static string FormatPrice(decimal price)
     {
-        return $"{price:N0} kr.";
+        return price.ToString(
+            "N0",
+            new System.Globalization.CultureInfo("da-DK")) + " kr.";
     }
 
     private static string GetStatusText(CarStatus status)
@@ -494,8 +584,7 @@
         };
     }
 
-    private static string GetFuelTypeText(
-        FuelType fuelType)
+    private static string GetFuelTypeText(FuelType fuelType)
     {
         return fuelType switch
         {
@@ -525,25 +614,16 @@
 
     private void RegisterExpense()
     {
-        NavigationManager.NavigateTo(
-            $"/cars/{Id}/expenses/create");
+        NavigationManager.NavigateTo($"/cars/{Id}/expenses/create");
     }
 
     private void RegisterSale()
     {
-        NavigationManager.NavigateTo(
-            $"/cars/{Id}/sale");
+        NavigationManager.NavigateTo($"/cars/{Id}/sale");
     }
 
     private void EditCar()
     {
-        NavigationManager.NavigateTo(
-            $"/cars/{Id}/edit");
-    }
-
-    private void DeleteCar()
-    {
-        NavigationManager.NavigateTo(
-            $"/cars/{Id}/delete");
+        NavigationManager.NavigateTo($"/cars/{Id}/edit");
     }
 }

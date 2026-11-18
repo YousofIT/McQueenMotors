@@ -1,0 +1,399 @@
+
+/* McQueen AI – Chatdesign */
+
+/* Åbn chat-knap */
+.ai-chat-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 30px;
+    background: #1c3042;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(20, 40, 60, 0.25);
+    transition: background 0.2s, transform 0.2s;
+}
+
+    .ai-chat-launcher:hover {
+        background: #304e68;
+        transform: translateY(-2px);
+    }
+
+    .ai-chat-launcher i {
+        font-size: 20px;
+    }
+
+/* Chatvindue */
+.ai-chat-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    width: 390px;
+    max-width: calc(100vw - 32px);
+    height: 580px;
+    max-height: calc(100dvh - 48px);
+    background: #ffffff;
+    border: 1px solid #dce5ee;
+    border-radius: 16px;
+    box-shadow: 0 12px 45px rgba(20, 40, 60, 0.22);
+    overflow: hidden;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+/* Overskrift */
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 72px;
+    padding: 12px 16px;
+    background: #1c3042;
+    color: #ffffff;
+}
+
+.ai-chat-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 10px;
+}
+
+    .ai-chat-logo i {
+        font-size: 22px;
+    }
+
+.ai-chat-title {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+    .ai-chat-title strong {
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .ai-chat-title small {
+        color: #d4e0e9;
+        font-size: 11px;
+    }
+
+.ai-chat-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+    .ai-chat-icon-button:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .ai-chat-icon-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+/* Samtaleområde */
+.ai-chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 16px;
+    background: #fafcff;
+    scrollbar-width: thin;
+    scrollbar-color: #c5d2df transparent;
+}
+
+/* Velkomst */
+.ai-chat-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 8px;
+}
+
+.ai-chat-welcome-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 18px;
+    background: #e7f1fc;
+    color: #256ba3;
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.ai-chat-welcome h3 {
+    margin: 0 0 10px;
+    color: #1c3042;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.ai-chat-welcome p {
+    margin: 0 0 22px;
+    color: #637489;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Forslag til spørgsmål */
+.ai-chat-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+}
+
+.ai-chat-suggestion {
+    width: 100%;
+    padding: 11px 13px;
+    background: #ffffff;
+    border: 1px solid #dce5ee;
+    border-radius: 10px;
+    color: #284a65;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+    .ai-chat-suggestion:hover:not(:disabled) {
+        background: #eaf3fc;
+        border-color: #a8c8e7;
+    }
+
+    .ai-chat-suggestion:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* Beskeder */
+.ai-chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 90%;
+}
+
+.ai-chat-user {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.ai-chat-assistant {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.ai-chat-message-label {
+    padding: 0 4px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ai-chat-bubble {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-chat-user .ai-chat-bubble {
+    background: #dcecff;
+    color: #173d5c;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-chat-assistant .ai-chat-bubble {
+    background: #edf2f7;
+    color: #24394e;
+    border-bottom-left-radius: 4px;
+}
+
+/* Ventestatus */
+.ai-chat-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ai-chat-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #d7e5f1;
+    border-top-color: #2f6d9d;
+    border-radius: 50%;
+    animation: ai-chat-spin 0.8s linear infinite;
+}
+
+@keyframes ai-chat-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Fejlbeskeder */
+.ai-chat-error {
+    padding: 12px;
+    background: #fff1f1;
+    border: 1px solid #f0c5c5;
+    border-radius: 9px;
+    color: #a32727;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Skrivefelt */
+.ai-chat-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ai-chat-input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #dce5ee;
+    border-radius: 10px;
+    outline: none;
+    background: #f8fafc;
+    color: #1c3042;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+    .ai-chat-input:focus {
+        border-color: #5d9fd3;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(93, 159, 211, 0.15);
+    }
+
+    .ai-chat-input:disabled {
+        background: #f1f5f9;
+    }
+
+.ai-chat-send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #1c3042;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+    .ai-chat-send:hover:not(:disabled) {
+        background: #304e68;
+    }
+
+    .ai-chat-send:disabled {
+        background: #a8b8c7;
+        cursor: not-allowed;
+    }
+
+    .ai-chat-send i {
+        font-size: 16px;
+    }
+
+/* Information under skrivefeltet */
+.ai-chat-footer {
+    padding: 0 10px 12px;
+    background: #ffffff;
+    color: #7b8794;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* Tastaturnavigation */
+.ai-chat-launcher:focus-visible,
+.ai-chat-icon-button:focus-visible,
+.ai-chat-suggestion:focus-visible,
+.ai-chat-send:focus-visible {
+    outline: 3px solid #79b6ed;
+    outline-offset: 3px;
+}
+
+/* Mobil */
+@media (max-width: 640px) {
+    .ai-chat-launcher {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .ai-chat-panel {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 88dvh;
+        max-height: 88dvh;
+        border-radius: 16px 16px 0 0;
+        border-bottom: none;
+    }
+
+    .ai-chat-messages {
+        padding: 14px 12px;
+    }
+
+    .ai-chat-footer {
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+}
+
+/* Respektér brugerens animationsindstillinger */
+@media (prefers-reduced-motion: reduce) {
+    .ai-chat-spinner {
+        animation: none;
+    }
+
+    .ai-chat-launcher,
+    .ai-chat-suggestion {
+        transition: none;
+    }
+}

@@ -22,6 +22,9 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("EmployeeNumberSequence", "dbo")
+                .StartsAt(1001L);
+
             modelBuilder.Entity("McQueenMotors.Domain.Entities.Car", b =>
                 {
                     b.Property<int>("Id")
@@ -132,6 +135,9 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<decimal>("Profit")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -147,6 +153,8 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
 
                     b.HasIndex("CarId")
                         .IsUnique();
+
+                    b.HasIndex("EmployeeId");
 
                     b.ToTable("Sales");
                 });
@@ -170,11 +178,22 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("EmployeeNumber")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -208,6 +227,10 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EmployeeNumber")
+                        .IsUnique()
+                        .HasFilter("[EmployeeNumber] IS NOT NULL");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -369,8 +392,13 @@ namespace McQueenMotors.Infrastructure.Data.Migrations
                     b.HasOne("McQueenMotors.Domain.Entities.Car", "Car")
                         .WithOne("Sale")
                         .HasForeignKey("McQueenMotors.Domain.Entities.Sale", "CarId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("McQueenMotors.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Car");
                 });

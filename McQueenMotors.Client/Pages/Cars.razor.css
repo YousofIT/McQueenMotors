@@ -1,119 +1,174 @@
+
+/* Biloversigt */
+
 .cars-page {
     width: 100%;
 }
 
+/* Overskrift */
+
 .cars-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 16px;
+    margin-bottom: 14px;
 }
+
+    .cars-header > div {
+        transform: translateY(-16px);
+    }
 
     .cars-header h1 {
         margin: 0;
         color: #1f2937;
-        font-size: 1.8rem;
+        font-size: 26px;
         font-weight: 700;
     }
 
     .cars-header p {
-        margin: 0.35rem 0 0;
-        color: #6b7280;
-        font-size: 0.95rem;
+        margin: 3px 0 0;
+        color: #64748b;
+        font-size: 13px;
     }
 
+/* Opret bil */
+
 .create-car-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    min-height: 38px;
     border: none;
-    border-radius: 8px;
-    background-color: #b28a45;
+    border-radius: 7px;
+    background: #2563eb;
     color: #ffffff;
-    padding: 0.7rem 1.1rem;
-    font-size: 0.9rem;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-    .create-car-button:hover {
-        background-color: #9d793d;
+    .create-car-button svg {
+        width: 16px;
+        height: 16px;
     }
 
-    .create-car-button:active {
-        transform: translateY(1px);
+    .create-car-button:hover {
+        background: #1d4ed8;
     }
+
+/* Hovedkort */
 
 .cars-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     overflow: hidden;
 }
 
+/* Filtre */
+
 .filters {
     display: grid;
-    grid-template-columns: minmax(250px, 2fr) 1fr 1fr auto;
-    gap: 1rem;
+    grid-template-columns: minmax(230px, 2fr) minmax(110px, 1fr) minmax(110px, 1fr) auto;
+    gap: 12px;
     align-items: end;
-    padding: 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .search-field,
 .filter-field {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 5px;
+    min-width: 0;
 }
 
     .search-field label,
     .filter-field label {
-        color: #374151;
-        font-size: 0.8rem;
+        color: #334155;
+        font-size: 12px;
         font-weight: 600;
     }
 
-    .search-field input,
-    .filter-field select {
-        width: 100%;
-        height: 2.7rem;
-        border: 1px solid #d1d5db;
-        border-radius: 7px;
-        background-color: #ffffff;
-        color: #1f2937;
-        padding: 0 0.8rem;
-        font-size: 0.9rem;
-        outline: none;
+.search-input-wrapper {
+    position: relative;
+}
+
+    .search-input-wrapper svg {
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: #64748b;
+        pointer-events: none;
     }
 
-        .search-field input:focus,
-        .filter-field select:focus {
-            border-color: #b28a45;
-            box-shadow: 0 0 0 2px rgba(178, 138, 69, 0.12);
-        }
+.search-field input,
+.filter-field select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    outline: none;
+}
+
+.search-field input {
+    padding-left: 34px;
+}
+
+    .search-field input:focus,
+    .filter-field select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+/* Nulstil */
 
 .filter-actions {
     display: flex;
-    align-items: end;
+    align-items: flex-end;
 }
 
 .reset-button {
-    height: 2.7rem;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    background-color: #ffffff;
-    color: #4b5563;
-    padding: 0 1rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
 }
 
-    .reset-button:hover {
-        background-color: #f9fafb;
-        color: #1f2937;
+    .reset-button svg {
+        width: 15px;
+        height: 15px;
     }
+
+    .reset-button:hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #93c5fd;
+    }
+
+/* Tabel */
 
 .table-wrapper {
     width: 100%;
@@ -126,147 +181,274 @@
 }
 
     .cars-table th {
-        background-color: #f9fafb;
-        color: #6b7280;
-        padding: 0.85rem 1.25rem;
-        text-align: left;
-        font-size: 0.75rem;
+        padding: 11px 12px;
+        background: #f1f5f9;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 11px;
         font-weight: 700;
+        text-align: left;
         text-transform: uppercase;
-        letter-spacing: 0.03rem;
         white-space: nowrap;
     }
 
     .cars-table td {
-        padding: 1rem 1.25rem;
-        border-top: 1px solid #eef0f2;
-        color: #374151;
-        font-size: 0.9rem;
+        padding: 9px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 12px;
         vertical-align: middle;
+        white-space: nowrap;
     }
 
     .cars-table tbody tr:hover {
-        background-color: #fafafa;
+        background: #f8fafc;
     }
 
-.car-info {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    min-width: 210px;
+    .cars-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+/* Bilbilleder */
+
+.car-image-placeholder,
+.car-image {
+    width: 55px;
+    height: 36px;
+    border-radius: 5px;
 }
 
 .car-image-placeholder {
-    width: 64px;
-    height: 44px;
-    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 3px;
+    background: #e5e7eb;
     border: 1px solid #d1d5db;
-    border-radius: 7px;
-    background-color: #e5e7eb;
-    color: #9ca3af;
-    font-size: 0.7rem;
+    color: #64748b;
+    font-size: 9px;
+    text-align: center;
+}
+
+.car-image {
+    display: block;
+    object-fit: cover;
+}
+
+/* Bilens oplysninger */
+
+.car-brand {
+    color: #0f172a !important;
     font-weight: 600;
 }
 
-.car-name {
-    color: #1f2937;
-    font-weight: 600;
-}
-
-.car-details {
-    margin-top: 0.2rem;
-    color: #9ca3af;
-    font-size: 0.8rem;
+.car-model {
+    color: #334155;
+    font-weight: 500;
 }
 
 .registration-number {
+    color: #334155;
     font-weight: 600;
-    white-space: nowrap;
 }
+
+/* Grøn pris */
+
+.cars-table .price-cell {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+/* Status */
 
 .status-badge {
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
-    padding: 0.3rem 0.65rem;
-    font-size: 0.75rem;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
 }
 
+/* Til klargøring - orange */
+
 .status-preparation {
-    background-color: #fff7ed;
+    background: #fff7ed;
     color: #9a5b13;
 }
 
+/* På lager - grøn */
+
 .status-stock {
-    background-color: #ecfdf3;
-    color: #267447;
+    background: #dcfce7;
+    color: #166534;
 }
+
+/* Reserveret */
 
 .status-reserved {
-    background-color: #eff6ff;
-    color: #3565a3;
+    background: #fef3c7;
+    color: #92400e;
 }
+
+/* Solgt - blå */
 
 .status-sold {
-    background-color: #f3f4f6;
-    color: #6b7280;
+    background: #dbeafe;
+    color: #1d4ed8;
 }
+
+/* Handlingsikoner */
 
 .actions-column {
-    text-align: right !important;
-}
-
-.view-button {
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    background-color: #ffffff;
-    color: #374151;
-    padding: 0.45rem 0.8rem;
-    font-size: 0.825rem;
-    font-weight: 600;
-    cursor: pointer;
+    text-align: center !important;
     white-space: nowrap;
 }
 
-    .view-button:hover {
-        border-color: #b28a45;
-        color: #8b6a34;
-        background-color: #fffdf8;
+.action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+}
+
+    .icon-button svg {
+        width: 17px;
+        height: 17px;
     }
+
+    .icon-button:hover:not(:disabled) {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+.view-action {
+    color: #2563eb;
+}
+
+.edit-action {
+    color: #475569;
+}
+
+.delete-action {
+    color: #dc2626;
+}
+
+    .delete-action:hover:not(:disabled) {
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+
+.icon-button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Sideinddeling */
+
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 16px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.pagination {
+    display: flex;
+    gap: 5px;
+}
+
+.page-button {
+    min-width: 31px;
+    height: 31px;
+    padding: 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+    .page-button:hover:not(:disabled) {
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+
+    .page-button.active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .page-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+/* Beskeder */
 
 .state-message,
 .error-message,
 .empty-state {
-    padding: 3.5rem 1.5rem;
+    padding: 35px 20px;
     text-align: center;
 }
 
 .state-message {
-    color: #6b7280;
+    color: #64748b;
 }
 
 .error-message {
-    color: #b42318;
+    color: #b91c1c;
 }
 
 .empty-state h2 {
-    margin: 0;
-    color: #374151;
-    font-size: 1.1rem;
+    margin: 0 0 6px;
+    color: #334155;
+    font-size: 16px;
 }
 
 .empty-state p {
-    margin: 0.5rem 0 0;
-    color: #9ca3af;
-    font-size: 0.9rem;
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
 }
 
-@media (max-width: 900px) {
+/* Tastaturfokus */
+
+.create-car-button:focus-visible,
+.reset-button:focus-visible,
+.icon-button:focus-visible,
+.page-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* Mindre skærme */
+
+@media (max-width: 1100px) {
     .filters {
         grid-template-columns: 1fr 1fr;
     }
@@ -276,11 +458,15 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
     .cars-header {
-        align-items: stretch;
         flex-direction: column;
+        align-items: stretch;
     }
+
+        .cars-header > div {
+            transform: none;
+        }
 
     .create-car-button {
         width: 100%;
@@ -298,17 +484,11 @@
         width: 100%;
     }
 
-    .cars-table th,
-    .cars-table td {
-        padding-left: 0.9rem;
-        padding-right: 0.9rem;
+    .cars-table {
+        min-width: 850px;
     }
-}
 
-.car-image {
-    width: 64px;
-    height: 44px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 7px;
+    .table-footer {
+        flex-wrap: wrap;
+    }
 }

@@ -1,9 +1,12 @@
 ﻿@page "/cars/create"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+@using System.IO
 @using McQueenMotors.Client.Enums
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
 @using Microsoft.AspNetCore.Components.Forms
+
 @inject CarService CarService
 @inject NavigationManager NavigationManager
 
@@ -12,245 +15,406 @@
 <div class="create-car-page">
 
     <div class="page-header">
-        <div>
-            <button type="button"
-                    class="back-button"
-                    @onclick="GoBack">
-                ← Tilbage til biler
-            </button>
 
-            <h1>Opret ny bil</h1>
-            <p>Registrer en ny bil hos McQueen Motors</p>
-        </div>
+        <button type="button"
+                class="back-button"
+                @onclick="GoBack">
+            ← Tilbage til biler
+        </button>
+
+        <h1>Opret ny bil</h1>
+        <p>Registrer en ny bil hos McQueen Motors</p>
+
     </div>
 
-    <EditForm Model="@model"
-              OnValidSubmit="@HandleSubmit">
+    <EditForm Model="@model" OnValidSubmit="HandleSubmit">
 
         <DataAnnotationsValidator />
 
-        <div class="form-layout">
+        <div class="create-layout">
 
             <div class="form-card">
-                <div class="card-header">
-                    <h2>Biloplysninger</h2>
-                    <p>Grundlæggende oplysninger om bilen</p>
-                </div>
 
-                <div class="form-grid">
+                <div class="form-section">
 
-                    <div class="form-field">
-                        <label>Mærke *</label>
-                        <InputText class="form-control"
-                                   @bind-Value="model.Brand" />
-                        <ValidationMessage For="@(() => model.Brand)" />
+                    <div class="card-header">
+                        <h2>Grundoplysninger</h2>
                     </div>
 
-                    <div class="form-field">
-                        <label>Model *</label>
-                        <InputText class="form-control"
-                                   @bind-Value="model.Model" />
-                        <ValidationMessage For="@(() => model.Model)" />
-                    </div>
+                    <div class="form-grid">
 
-                    <div class="form-field">
-                        <label>Årgang *</label>
-                        <InputNumber class="form-control"
-                                     @bind-Value="model.Year" />
-                        <ValidationMessage For="@(() => model.Year)" />
-                    </div>
+                        <div class="form-field">
+                            <label>Mærke <span style="color: #dc2626;">*</span></label>
 
-                    <div class="form-field">
-                        <label>Nummerplade *</label>
-                        <InputText class="form-control"
-                                   @bind-Value="model.RegistrationNumber" />
-                        <ValidationMessage For="@(() => model.RegistrationNumber)" />
-                    </div>
+                            <InputText class="form-control"
+                                       placeholder="Indtast mærke"
+                                       @bind-Value="model.Brand" />
 
-                    <div class="form-field">
-                        <label>Kilometerstand *</label>
-                        <InputNumber class="form-control"
-                                     @bind-Value="model.Mileage" />
-                        <ValidationMessage For="@(() => model.Mileage)" />
-                    </div>
-
-                    <div class="form-field">
-                        <label>Farve *</label>
-                        <InputText class="form-control"
-                                   @bind-Value="model.Color" />
-                        <ValidationMessage For="@(() => model.Color)" />
-                    </div>
-
-                    <div class="form-field">
-                        <label>Brændstof *</label>
-                        <InputSelect class="form-control"
-                                     @bind-Value="model.FuelType">
-                            <option value="@FuelType.Petrol">
-                                Benzin
-                            </option>
-                            <option value="@FuelType.Diesel">
-                                Diesel
-                            </option>
-                            <option value="@FuelType.Electric">
-                                El
-                            </option>
-                            <option value="@FuelType.Hybrid">
-                                Hybrid
-                            </option>
-                        </InputSelect>
-                    </div>
-
-                    <div class="form-field">
-                        <label>Gearkasse *</label>
-                        <InputSelect class="form-control"
-                                     @bind-Value="model.Transmission">
-                            <option value="@TransmissionType.Manual">
-                                Manuel
-                            </option>
-                            <option value="@TransmissionType.Automatic">
-                                Automatisk
-                            </option>
-                        </InputSelect>
-                    </div>
-
-                    <div class="form-field">
-                        <label>Stelnummer</label>
-                        <InputText class="form-control"
-                                   @bind-Value="model.Vin" />
-                        <ValidationMessage For="@(() => model.Vin)" />
-                    </div>
-
-                    <div class="form-field">
-                        <label>Antal døre</label>
-                        <InputNumber class="form-control"
-                                     @bind-Value="model.NumberOfDoors" />
-                        <ValidationMessage For="@(() => model.NumberOfDoors)" />
-                    </div>
-
-                    <div class="form-field">
-                        <label>Status *</label>
-                        <InputSelect class="form-control"
-                                     @bind-Value="model.Status">
-                            <option value="@CarStatus.InPreparation">
-                                Til klargøring
-                            </option>
-                            <option value="@CarStatus.InStock">
-                                På lager
-                            </option>
-                        </InputSelect>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="form-card">
-                <div class="card-header">
-                    <h2>Prisoplysninger</h2>
-                    <p>Købspris og annonceret salgspris</p>
-                </div>
-
-                <div class="form-grid price-grid">
-
-                    <div class="form-field">
-                        <label>Købspris *</label>
-
-                        <div class="price-input">
-                            <InputNumber class="form-control"
-                                         @bind-Value="model.PurchasePrice" />
-                            <span>kr.</span>
+                            <ValidationMessage For="@(() => model.Brand)" />
                         </div>
 
-                        <ValidationMessage For="@(() => model.PurchasePrice)" />
+                        <div class="form-field">
+                            <label>Model <span style="color: #dc2626;">*</span></label>
+
+                            <InputText class="form-control"
+                                       placeholder="Indtast model"
+                                       @bind-Value="model.Model" />
+
+                            <ValidationMessage For="@(() => model.Model)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Årgang <span style="color: #dc2626;">*</span></label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.Year" />
+
+                            <ValidationMessage For="@(() => model.Year)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Nummerplade <span style="color: #dc2626;">*</span></label>
+
+                            <InputText class="form-control"
+                                       placeholder="Indtast nummerplade"
+                                       @bind-Value="model.RegistrationNumber" />
+
+                            <ValidationMessage For="@(() => model.RegistrationNumber)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Kilometerstand <span style="color: #dc2626;">*</span></label>
+
+                            <div class="price-input">
+                                <InputNumber class="form-control"
+                                             @bind-Value="model.Mileage" />
+                                <span>km</span>
+                            </div>
+
+                            <ValidationMessage For="@(() => model.Mileage)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Brændstof <span style="color: #dc2626;">*</span></label>
+
+                            <InputSelect class="form-control"
+                                         @bind-Value="model.FuelType">
+
+                                <option value="@FuelType.Petrol">Benzin</option>
+                                <option value="@FuelType.Diesel">Diesel</option>
+                                <option value="@FuelType.Electric">El</option>
+                                <option value="@FuelType.Hybrid">Hybrid</option>
+
+                            </InputSelect>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Gearkasse <span style="color: #dc2626;">*</span></label>
+
+                            <InputSelect class="form-control"
+                                         @bind-Value="model.Transmission">
+
+                                <option value="@TransmissionType.Manual">Manuel</option>
+                                <option value="@TransmissionType.Automatic">Automatisk</option>
+
+                            </InputSelect>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Farve <span style="color: #dc2626;">*</span></label>
+
+                            <InputText class="form-control"
+                                       placeholder="Indtast farve"
+                                       @bind-Value="model.Color" />
+
+                            <ValidationMessage For="@(() => model.Color)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Stelnummer</label>
+
+                            <InputText class="form-control"
+                                       placeholder="Valgfrit"
+                                       @bind-Value="model.Vin" />
+
+                            <ValidationMessage For="@(() => model.Vin)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Antal døre</label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="model.NumberOfDoors" />
+
+                            <ValidationMessage For="@(() => model.NumberOfDoors)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Status <span style="color: #dc2626;">*</span></label>
+
+                            <InputSelect class="form-control"
+                                         @bind-Value="model.Status">
+
+                                <option value="@CarStatus.InPreparation">
+                                    Til klargøring
+                                </option>
+
+                                <option value="@CarStatus.InStock">
+                                    På lager
+                                </option>
+
+                            </InputSelect>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+
+                    <div class="card-header">
+                        <h2>Prisoplysninger</h2>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label>Købspris <span style="color: #dc2626;">*</span></label>
+
+                            <div class="price-input">
+                                <InputNumber class="form-control"
+                                             @bind-Value="model.PurchasePrice" />
+                                <span>kr.</span>
+                            </div>
+
+                            <ValidationMessage For="@(() => model.PurchasePrice)" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Salgspris <span style="color: #dc2626;">*</span></label>
+
+                            <div class="price-input">
+                                <InputNumber class="form-control"
+                                             @bind-Value="model.ListingPrice" />
+                                <span>kr.</span>
+                            </div>
+
+                            <ValidationMessage For="@(() => model.ListingPrice)" />
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+
+                    <div class="card-header">
+                        <h2>Beskrivelse</h2>
                     </div>
 
                     <div class="form-field">
-                        <label>Salgspris *</label>
+                        <label>Beskrivelse (valgfri)</label>
 
-                        <div class="price-input">
-                            <InputNumber class="form-control"
-                                         @bind-Value="model.ListingPrice" />
-                            <span>kr.</span>
+                        <InputTextArea class="form-control description-field"
+                                       placeholder="Indtast beskrivelse af bilen..."
+                                       @bind-Value="model.Description" />
+
+                        <ValidationMessage For="@(() => model.Description)" />
+                    </div>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="submit-error" role="alert">
+                        @errorMessage
+                    </div>
+                }
+
+                <div class="form-actions">
+
+                    <button type="button"
+                            class="cancel-button"
+                            disabled="@isSaving"
+                            @onclick="GoBack">
+                        Annuller
+                    </button>
+
+                    <button type="submit"
+                            class="save-button"
+                            disabled="@isSaving">
+                        @(isSaving ? "Opretter..." : "Opret bil")
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="form-sidebar">
+
+                <div class="form-card">
+
+                    <div class="card-header">
+                        <h2>Billede</h2>
+                    </div>
+
+                    <div class="image-placeholder">
+
+                        <div class="placeholder-car">
+
+                            @if (!string.IsNullOrWhiteSpace(imagePreviewUrl))
+                            {
+                                <img src="@imagePreviewUrl"
+                                     alt="Valgt bilbillede" />
+                            }
+                            else
+                            {
+                                <span>Intet billede</span>
+                            }
+
                         </div>
 
-                        <ValidationMessage For="@(() => model.ListingPrice)" />
+                        <div class="image-upload-content">
+
+                            <label>Vælg et billede af bilen</label>
+
+                            <InputFile OnChange="HandleImageSelected"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       class="image-input" />
+
+                            @if (selectedImage is null)
+                            {
+                                <p>
+                                    JPG, JPEG, PNG eller WEBP.
+                                    Maks. 5 MB.
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="selected-file">
+                                    Valgt: @selectedImage.Name
+                                </p>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(imageError))
+                            {
+                                <p class="image-error" role="alert">
+                                    @imageError
+                                </p>
+                            }
+
+                        </div>
+
                     </div>
 
                 </div>
-            </div>
 
-            <div class="form-card">
-                <div class="card-header">
-                    <h2>Beskrivelse</h2>
-                    <p>Valgfri intern beskrivelse af bilen</p>
-                </div>
+                <div class="form-card">
 
-                <div class="form-field">
-                    <InputTextArea class="form-control description-field"
-                                   @bind-Value="model.Description" />
-
-                    <ValidationMessage For="@(() => model.Description)" />
-                </div>
-            </div>
-
-            <div class="form-card">
-                <div class="card-header">
-                    <h2>Billede</h2>
-                    <p>Tilføj et billede af bilen</p>
-                </div>
-
-                <div class="image-placeholder">
-
-                    <div class="placeholder-car">
-                        Bil
+                    <div class="card-header">
+                        <h2>Forhåndsvisning</h2>
                     </div>
 
-                    <div class="image-upload-content">
+                    <div class="preview-layout">
 
-                        <InputFile OnChange="@HandleImageSelected"
-                                   accept=".jpg,.jpeg,.png,.webp"
-                                   class="image-input" />
+                        <div class="preview-image">
 
-                        @if (selectedImage is null)
-                        {
+                            @if (!string.IsNullOrWhiteSpace(imagePreviewUrl))
+                            {
+                                <img src="@imagePreviewUrl"
+                                     alt="Forhåndsvisning af bil" />
+                            }
+                            else
+                            {
+                                <span>Intet billede</span>
+                            }
+
+                        </div>
+
+                        <div class="preview-details">
+
                             <p>
-                                JPG, JPEG, PNG eller WEBP.
-                                Maks. 5 MB.
+                                <span>Mærke:</span>
+                                <strong>
+                                    @(string.IsNullOrWhiteSpace(model.Brand)
+                                        ? "-"
+                                        : model.Brand)
+                                </strong>
                             </p>
-                        }
-                        else
-                        {
-                            <p class="selected-file">
-                                Valgt: @selectedImage.Name
+
+                            <p>
+                                <span>Model:</span>
+                                <strong>
+                                    @(string.IsNullOrWhiteSpace(model.Model)
+                                        ? "-"
+                                        : model.Model)
+                                </strong>
                             </p>
-                        }
+
+                            <p>
+                                <span>Årgang:</span>
+                                <strong>
+                                    @(model.Year > 0
+                                        ? model.Year.ToString()
+                                        : "-")
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Nummerplade:</span>
+                                <strong>
+                                    @(string.IsNullOrWhiteSpace(model.RegistrationNumber)
+                                        ? "-"
+                                        : model.RegistrationNumber)
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Kilometerstand:</span>
+                                <strong>
+                                    @(model.Mileage > 0
+                                        ? $"{model.Mileage:N0} km"
+                                        : "-")
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Farve:</span>
+                                <strong>
+                                    @(string.IsNullOrWhiteSpace(model.Color)
+                                        ? "-"
+                                        : model.Color)
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Købspris:</span>
+                                <strong>
+                                    @(model.PurchasePrice > 0
+                                        ? FormatPrice(model.PurchasePrice)
+                                        : "-")
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Salgspris:</span>
+                                <strong>
+                                    @(model.ListingPrice > 0
+                                        ? FormatPrice(model.ListingPrice)
+                                        : "-")
+                                </strong>
+                            </p>
+
+                        </div>
 
                     </div>
+
+                    <p class="preview-note">
+                        Omkostninger kan registreres,
+                        efter bilen er oprettet.
+                    </p>
+
                 </div>
+
             </div>
-
-        </div>
-
-        @if (!string.IsNullOrWhiteSpace(errorMessage))
-        {
-            <div class="submit-error">
-                @errorMessage
-            </div>
-        }
-
-        <div class="form-actions">
-
-            <button type="button"
-                    class="cancel-button"
-                    disabled="@isSaving"
-                    @onclick="GoBack">
-                Annuller
-            </button>
-
-            <button type="submit"
-                    class="save-button"
-                    disabled="@isSaving">
-                @(isSaving ? "Opretter..." : "Opret bil")
-            </button>
 
         </div>
 
@@ -259,28 +423,79 @@
 </div>
 
 @code {
+
     private readonly CreateCarModel model = new();
 
+    private const long MaxImageSize = 5 * 1024 * 1024;
+
     private IBrowserFile? selectedImage;
+
+    private string? imagePreviewUrl;
+    private string? imageError;
 
     private bool isSaving;
     private string? errorMessage;
 
-    private void HandleImageSelected(
-        InputFileChangeEventArgs e)
+    private async Task HandleImageSelected(InputFileChangeEventArgs e)
     {
-        selectedImage = e.File;
+        selectedImage = null;
+        imagePreviewUrl = null;
+        imageError = null;
+
+        var file = e.File;
+
+        if (file.Size > MaxImageSize)
+        {
+            imageError = "Billedet må højst fylde 5 MB.";
+            return;
+        }
+
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+
+        string? contentType = extension switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => null
+        };
+
+        if (contentType is null)
+        {
+            imageError = "Vælg et JPG-, PNG- eller WEBP-billede.";
+            return;
+        }
+
+        try
+        {
+            await using var stream = file.OpenReadStream(MaxImageSize);
+            using var memory = new MemoryStream();
+
+            await stream.CopyToAsync(memory);
+
+            imagePreviewUrl =
+                $"data:{contentType};base64,{Convert.ToBase64String(memory.ToArray())}";
+
+            selectedImage = file;
+        }
+        catch (Exception)
+        {
+            imageError =
+                "Billedet kunne ikke indlæses. Prøv at vælge det igen.";
+        }
     }
 
     private async Task HandleSubmit()
     {
+        if (isSaving)
+            return;
+
         errorMessage = null;
         isSaving = true;
 
         try
         {
-            var createdCar =
-                await CarService.CreateAsync(model);
+            var createdCar = await CarService.CreateAsync(model);
 
             if (createdCar is null)
             {
@@ -292,18 +507,13 @@
 
             if (selectedImage is not null)
             {
-                const long maxFileSize =
-                    5 * 1024 * 1024;
-
                 await using var imageStream =
-                    selectedImage.OpenReadStream(
-                        maxFileSize);
+                    selectedImage.OpenReadStream(MaxImageSize);
 
-                var imagePath =
-                    await CarService.UploadImageAsync(
-                        createdCar.Id,
-                        imageStream,
-                        selectedImage.Name);
+                var imagePath = await CarService.UploadImageAsync(
+                    createdCar.Id,
+                    imageStream,
+                    selectedImage.Name);
 
                 if (imagePath is null)
                 {
@@ -314,13 +524,12 @@
                 }
             }
 
-            NavigationManager.NavigateTo(
-                $"/cars/{createdCar.Id}");
+            NavigationManager.NavigateTo($"/cars/{createdCar.Id}");
         }
         catch (IOException)
         {
             errorMessage =
-                "Billedet er for stort. Maksimal størrelse er 5 MB.";
+                "Billedet kunne ikke læses. Maksimal størrelse er 5 MB.";
         }
         catch (HttpRequestException)
         {
@@ -331,6 +540,13 @@
         {
             isSaving = false;
         }
+    }
+
+    private static string FormatPrice(decimal price)
+    {
+        return price.ToString(
+            "N0",
+            new System.Globalization.CultureInfo("da-DK")) + " kr.";
     }
 
     private void GoBack()

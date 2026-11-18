@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 using Microsoft.AspNetCore.Identity;
 
 namespace McQueenMotors.Infrastructure.Identity;
@@ -11,4 +6,13 @@ namespace McQueenMotors.Infrastructure.Identity;
 public class ApplicationUser : IdentityUser
 {
     public string Name { get; set; } = string.Empty;
+
+    // Unikt medarbejdernummer.
+    public int? EmployeeNumber { get; set; }
+
+    // Medarbejderen kan deaktiveres uden at blive slettet.
+    public bool IsActive { get; set; } = true;
+
+    // True efter at administratoren har nulstillet adgangskoden.
+    public bool MustChangePassword { get; set; } = false;
 }

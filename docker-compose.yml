@@ -10,10 +10,18 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+
       ConnectionStrings__DefaultConnection: "Server=mcqueen-db,1433;Database=McQueenMotorsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+
       InitialAdmin__Email: "${MCQUEEN_ADMIN_EMAIL}"
       InitialAdmin__Password: "${MCQUEEN_ADMIN_PASSWORD}"
       InitialAdmin__Name: "${MCQUEEN_ADMIN_NAME}"
+
+      JwtSettings__ExpiryMinutes: "420"
+
+      # McQueen AI
+      OpenAI__ApiKey: "${OPENAI_API_KEY}"
+
     depends_on:
       - mcqueen-db
 
@@ -35,6 +43,8 @@ services:
     container_name: mcqueen-client
     ports:
       - "8081:80"
+    volumes:
+      - ./client-publish/wwwroot:/usr/share/nginx/html:ro
     depends_on:
       - mcqueen-api
 

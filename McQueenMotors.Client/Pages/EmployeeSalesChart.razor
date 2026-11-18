@@ -1,0 +1,377 @@
+﻿@using System.Globalization
+@using McQueenMotors.Client.Models
+
+<div class="trend-chart">
+    @{
+        var months = GetMonths();
+        var values = months.Select(GetValue).ToList();
+
+        var min = Math.Min(0m, values.Min());
+        var max = Math.Max(0m, values.Max());
+
+        if (selectedMetric == Metric.Cars)
+        {
+            max = Math.Max(2m, max + 1);
+        }
+        else
+        {
+            max = max > 0 ? max * 1.2m : 1m;
+            min = min < 0 ? min * 1.2m : 0m;
+        }
+
+        var points = months.Select((month, i) =>
+            (X: GetX(i), Y: GetY(values[i], min, max)))
+            .ToList();
+
+        var zeroY = GetY(0m, min, max);
+        var line = GetLinePath(points);
+
+        var area = line +
+            $" L {Format(points[^1].X)} {Format(zeroY)}" +
+            $" L {Format(points[0].X)} {Format(zeroY)} Z";
+
+        var current = values[^1];
+        var previous = values[^2];
+        var difference = current - previous;
+
+        var change = previous == 0m
+            ? (decimal?)null
+            : difference / Math.Abs(previous) * 100m;
+
+        var badgeText = change.HasValue
+            ? (change.Value > 0 ? "+" : "") +
+              change.Value.ToString("0.#", Danish) + " %"
+            : current > 0 ? "Nyt"
+            : current < 0 ? "Fald"
+            : "0 %";
+
+        var badgeClass = difference > 0
+            ? "trend-up"
+            : difference < 0 ? "trend-down" : "trend-flat";
+
+        var lineColor = selectedMetric == Metric.Profit
+            ? (values.Sum() < 0 ? "#dc2626" : "#16a34a")
+            : "#2563eb";
+    }
+
+    <!-- OVERSKRIFT OG VALG -->
+
+    <div class="trend-header">
+
+        <div>
+            <h2>
+                @(selectedMetric == Metric.Cars
+                    ? "Solgte biler pr. måned"
+                    : selectedMetric == Metric.Revenue
+                        ? "Omsætning pr. måned"
+                        : "Fortjeneste pr. måned")
+            </h2>
+
+            <p>Seneste 12 måneder</p>
+        </div>
+
+        <div class="trend-tabs"
+             role="group"
+             aria-label="Vælg statistik">
+
+            <button type="button"
+                    class="@(selectedMetric == Metric.Cars ? "selected" : "")"
+                    aria-pressed="@(selectedMetric == Metric.Cars)"
+                    @onclick="() => selectedMetric = Metric.Cars">
+                Biler
+            </button>
+
+            <button type="button"
+                    class="@(selectedMetric == Metric.Revenue ? "selected" : "")"
+                    aria-pressed="@(selectedMetric == Metric.Revenue)"
+                    @onclick="() => selectedMetric = Metric.Revenue">
+                Omsætning
+            </button>
+
+            <button type="button"
+                    class="@(selectedMetric == Metric.Profit ? "selected" : "")"
+                    aria-pressed="@(selectedMetric == Metric.Profit)"
+                    @onclick="() => selectedMetric = Metric.Profit">
+                Fortjeneste
+            </button>
+
+        </div>
+    </div>
+
+    <!-- TOTAL OG ÆNDRING FRA FORRIGE MÅNED -->
+
+    <div class="trend-summary">
+
+        <span class="trend-caption">
+            I alt de seneste 12 måneder
+        </span>
+
+        <strong>@FormatValue(values.Sum())</strong>
+
+        <div class="trend-comparison">
+
+            <span class="trend-badge @badgeClass"
+                  title="@(previous == 0m
+                                      ? "Procent kan ikke beregnes med 0 som udgangspunkt."
+                                      : "Ændring i forhold til forrige måned.")">
+                @badgeText
+            </span>
+
+            <span>
+                vs. @months[^2].Month.ToString("MMMM", Danish)
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- KURVEDIAGRAM -->
+
+    <div class="trend-graph"
+         aria-label="Udvikling i salg over de seneste 12 måneder">
+
+        <div class="trend-y-axis" aria-hidden="true">
+            <span>@FormatAxis(max)</span>
+            <span>@FormatAxis((max + min) / 2)</span>
+            <span>@FormatAxis(min)</span>
+        </div>
+
+        <div class="trend-plot">
+
+            <svg viewBox="0 0 1000 220"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+
+                <defs>
+                    <linearGradient id="@gradientId"
+                                    x1="0%" y1="0%"
+                                    x2="0%" y2="100%">
+
+                        <stop offset="0%"
+                              stop-color="@lineColor"
+                              stop-opacity="0.20" />
+
+                        <stop offset="100%"
+                              stop-color="@lineColor"
+                              stop-opacity="0.01" />
+
+                    </linearGradient>
+                </defs>
+
+                <line x1="0" y1="20"
+                      x2="1000" y2="20"
+                      class="trend-grid-line" />
+
+                <line x1="0" y1="110"
+                      x2="1000" y2="110"
+                      class="trend-grid-line" />
+
+                <line x1="0" y1="200"
+                      x2="1000" y2="200"
+                      class="trend-grid-line" />
+
+                <path d="@area"
+                      fill="@($"url(#{gradientId})")" />
+
+                <path d="@line"
+                      fill="none"
+                      stroke="@lineColor"
+                      stroke-width="3"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                      vector-effect="non-scaling-stroke" />
+
+            </svg>
+
+            @for (var i = 0; i < months.Count; i++)
+            {
+                var month = months[i];
+                var point = points[i];
+
+                <div class="trend-hover-zone"
+                     style="left:@Percent(point.X / 10)%"
+                     tabindex="0"
+                     aria-label="@GetTooltipLabel(month)">
+
+                    <span class="trend-marker"
+                          style="top:@Percent(point.Y / 220 * 100)%; border-color:@lineColor;">
+                    </span>
+
+                    <div class="trend-tooltip">
+
+                        <strong>
+                            @month.Month.ToString("MMMM yyyy", Danish)
+                        </strong>
+
+                        <span>
+                            🚗 @month.Cars
+                            @(month.Cars == 1 ? "bil" : "biler")
+                        </span>
+
+                        <span>
+                            Omsætning: @FormatMoney(month.Revenue)
+                        </span>
+
+                        <span>
+                            Fortjeneste: @FormatMoney(month.Profit)
+                        </span>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- MÅNEDER -->
+
+    <div class="trend-months" aria-hidden="true">
+
+        <div class="trend-axis-spacer"></div>
+
+        <div class="trend-month-labels">
+
+            @foreach (var month in months)
+            {
+                <span>
+                    @month.Month.ToString("MMM", Danish)
+                </span>
+            }
+
+        </div>
+
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<SaleModel> Sales { get; set; }
+        = Array.Empty<SaleModel>();
+
+    // Bruges på Dashboard, når der er valgt et datofilter.
+    [Parameter]
+    public DateTime? EndMonth { get; set; }
+
+    private readonly string gradientId =
+        "trend-" + Guid.NewGuid().ToString("N");
+
+    private enum Metric
+    {
+        Cars,
+        Revenue,
+        Profit
+    }
+
+    private Metric selectedMetric = Metric.Cars;
+
+    private static readonly CultureInfo Danish = new("da-DK");
+
+    private record MonthData(
+        DateTime Month,
+        int Cars,
+        decimal Revenue,
+        decimal Profit);
+
+    private List<MonthData> GetMonths()
+    {
+        var endDate = EndMonth ?? DateTime.Today;
+
+        if (endDate > DateTime.Today)
+        {
+            endDate = DateTime.Today;
+        }
+
+        var currentMonth = new DateTime(
+            endDate.Year,
+            endDate.Month,
+            1);
+
+        var result = new List<MonthData>();
+
+        for (var i = 11; i >= 0; i--)
+        {
+            var month = currentMonth.AddMonths(-i);
+
+            var monthSales = Sales
+                .Where(s =>
+                    s.SaleDate >= month &&
+                    s.SaleDate < month.AddMonths(1))
+                .ToList();
+
+            result.Add(new MonthData(
+                month,
+                monthSales.Count,
+                monthSales.Sum(s => s.SalePrice),
+                monthSales.Sum(s => s.Profit)));
+        }
+
+        return result;
+    }
+
+    private decimal GetValue(MonthData month) =>
+        selectedMetric switch
+        {
+            Metric.Revenue => month.Revenue,
+            Metric.Profit => month.Profit,
+            _ => month.Cars
+        };
+
+    private string FormatValue(decimal value) =>
+        selectedMetric == Metric.Cars
+            ? $"{value.ToString("N0", Danish)} " +
+              (value == 1 ? "bil" : "biler")
+            : FormatMoney(value);
+
+    private static string FormatMoney(decimal value) =>
+        value.ToString("N0", Danish) + " kr.";
+
+    private string FormatAxis(decimal value) =>
+        selectedMetric == Metric.Cars
+            ? Math.Round(value).ToString("N0", Danish)
+            : Math.Abs(value) >= 1000m
+                ? (value / 1000m).ToString("0.#", Danish) + "k"
+                : value.ToString("N0", Danish);
+
+    private static double GetX(int index) =>
+        35d + index * 930d / 11d;
+
+    private static double GetY(
+        decimal value,
+        decimal min,
+        decimal max) =>
+        200d - (double)((value - min) / (max - min)) * 180d;
+
+    private static string Format(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Percent(double value) =>
+        value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string GetLinePath(
+        List<(double X, double Y)> points)
+    {
+        var path = $"M {Format(points[0].X)} {Format(points[0].Y)}";
+
+        for (var i = 1; i < points.Count; i++)
+        {
+            var before = points[i - 1];
+            var current = points[i];
+
+            var middleX = (before.X + current.X) / 2;
+
+            path +=
+                $" C {Format(middleX)} {Format(before.Y)}" +
+                $" {Format(middleX)} {Format(current.Y)}" +
+                $" {Format(current.X)} {Format(current.Y)}";
+        }
+
+        return path;
+    }
+
+    private static string GetTooltipLabel(MonthData month) =>
+        $"{month.Month.ToString("MMMM yyyy", Danish)}: " +
+        $"{month.Cars} biler, " +
+        $"{FormatMoney(month.Revenue)} omsætning, " +
+        $"{FormatMoney(month.Profit)} fortjeneste";
+}

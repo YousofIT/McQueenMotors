@@ -1,41 +1,70 @@
+
+/* Opret medarbejder */
+
 .employee-page {
     width: 100%;
-    max-width: 900px;
+    max-width: 800px;
     margin: 0 auto;
-    padding: 8px 4px 40px;
+    padding: 4px 0 20px;
 }
 
+/* Overskrift */
+
 .employee-header {
-    margin-bottom: 24px;
+    position: relative;
+    top: -24px;
+    margin-bottom: 4px;
 }
 
     .employee-header h1 {
-        margin: 0 0 6px;
+        margin: 0 0 4px;
         color: #0f172a;
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 700;
     }
 
     .employee-header p {
         margin: 0;
         color: #64748b;
-        font-size: 15px;
+        font-size: 14px;
     }
 
+/* Formular */
+
 .employee-card {
-    max-width: 650px;
-    padding: 28px;
-    background: #ffffff;
+    background: white;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
+    padding: 21px 24px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* Medarbejdernummer */
+
+.employee-number-info {
+    padding: 10px 13px;
+    margin-bottom: 16px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+/* Formularfelter */
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    margin-bottom: 20px;
+    gap: 5px;
+    margin-bottom: 13px;
+    min-width: 0;
 }
 
     .form-group label {
@@ -44,69 +73,180 @@
         font-weight: 600;
     }
 
-.form-control {
+.employee-page ::deep .form-control {
     width: 100%;
-    min-height: 42px;
-    padding: 9px 12px;
+    min-height: 40px;
+    padding: 8px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
-    background: #ffffff;
+    background: white;
     color: #0f172a;
     font-size: 14px;
     outline: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-    .form-control:focus {
-        border-color: #64748b;
-        box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
+    .employee-page ::deep .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-.form-actions {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 6px;
-}
-
-    .form-actions .btn {
-        min-height: 42px;
-        padding: 0 18px;
-        border-radius: 7px;
-        font-size: 14px;
-        font-weight: 600;
+    .employee-page ::deep .form-control::placeholder {
+        color: #94a3b8;
     }
 
-.alert {
-    margin-bottom: 22px;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-::deep .validation-message {
-    margin-top: 1px;
+.employee-page ::deep .validation-message {
     color: #dc2626;
     font-size: 12px;
 }
 
-@media (max-width: 700px) {
-    .employee-page {
-        padding-bottom: 24px;
+/* Krav til adgangskode */
+
+.password-requirements {
+    margin-top: 4px;
+    padding: 12px 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.requirements-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    color: #334155;
+    font-size: 12px;
+}
+
+    .requirements-header svg {
+        width: 16px;
+        height: 16px;
+        color: #2563eb;
+        flex-shrink: 0;
     }
 
-    .employee-header h1 {
-        font-size: 25px;
+.requirements-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 16px;
+}
+
+.requirement-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.requirement-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.requirements-note {
+    margin: 9px 0 0;
+    padding-top: 7px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Opret medarbejder-knap */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 3px;
+}
+
+.create-button {
+    min-height: 40px;
+    padding: 0 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .create-button:hover:not(:disabled) {
+        background: #1d4ed8;
     }
+
+    .create-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .create-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+/* Beskeder */
+
+.alert {
+    margin-bottom: 14px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.alert-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.alert-danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+/* Mobil */
+
+@media (max-width: 650px) {
+
+    .employee-page {
+        padding-bottom: 20px;
+    }
+
+    .employee-header {
+        top: -10px;
+        margin-bottom: 12px;
+    }
+
+        .employee-header h1 {
+            font-size: 25px;
+        }
+
+        .employee-header p {
+            font-size: 13px;
+        }
 
     .employee-card {
-        max-width: none;
-        padding: 20px;
+        padding: 16px;
     }
 
-    .form-actions {
-        justify-content: stretch;
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
     }
 
-        .form-actions .btn {
-            width: 100%;
-        }
+    .requirements-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .create-button {
+        width: 100%;
+    }
 }

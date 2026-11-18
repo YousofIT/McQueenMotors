@@ -1,191 +1,414 @@
+
 .edit-car-page {
-    max-width: 1000px;
+    width: 100%;
+    max-width: 1500px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 8px 8px 14px;
 }
 
 .page-header {
-    margin-bottom: 24px;
+    position: relative;
+    top: -22px;
+    margin-bottom: -12px;
 }
 
     .page-header h1 {
-        margin: 0 0 6px;
-        font-size: 30px;
+        margin: 0;
+        color: #1f2937;
+        font-size: 27px;
         font-weight: 700;
-        color: #0f172a;
+        line-height: 1.2;
     }
 
     .page-header p {
-        margin: 0;
+        margin: 4px 0 0;
         color: #64748b;
+        font-size: 13px;
     }
 
+.page-toolbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
 .back-button {
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin-bottom: 16px;
-    font-size: 14px;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
     font-weight: 600;
-    color: #475569;
     cursor: pointer;
 }
 
     .back-button:hover {
-        text-decoration: underline;
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #1d4ed8;
     }
+
+.edit-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.95fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.form-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
 
 .form-card,
 .state-card {
-    padding: 24px;
-    margin-bottom: 24px;
+    min-width: 0;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border-radius: 10px;
+    padding: 12px 14px;
 }
 
 .card-header {
-    padding-bottom: 18px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    border-radius: 6px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
 }
 
-    .card-header h2,
-    .state-card h2 {
-        margin: 0 0 6px;
-        font-size: 19px;
-        color: #0f172a;
-    }
-
-    .card-header p,
-    .state-card p {
+    .card-header h2 {
         margin: 0;
-        color: #64748b;
+        color: #1f2937;
+        font-size: 15px;
+        font-weight: 700;
     }
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 10px 12px;
+}
+
+.edit-layout > .form-card > .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .form-field {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 4px;
+    min-width: 0;
 }
 
     .form-field label {
-        font-size: 14px;
-        font-weight: 600;
         color: #334155;
+        font-size: 13px;
+        font-weight: 600;
     }
 
-.form-control {
+.form-control,
+.edit-car-page ::deep .form-control {
     width: 100%;
-    min-height: 42px;
-    padding: 10px 12px;
+    min-width: 0;
+    height: 39px;
+    min-height: 39px;
+    padding: 7px 10px;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: 6px;
     background: #ffffff;
-    color: #0f172a;
+    color: #1f2937;
     font-size: 14px;
     outline: none;
+    box-sizing: border-box;
 }
 
-    .form-control:focus {
-        border-color: #64748b;
-        box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.12);
+    .form-control:focus,
+    .edit-car-page ::deep .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
-
-.description-input {
-    min-height: 130px;
-    resize: vertical;
-}
 
 .price-input {
     position: relative;
+    min-width: 0;
 }
 
-    .price-input .form-control {
-        padding-right: 45px;
+    .price-input .form-control,
+    .price-input ::deep .form-control {
+        padding-right: 43px;
     }
 
     .price-input span {
         position: absolute;
         top: 50%;
-        right: 12px;
+        right: 10px;
         transform: translateY(-50%);
         color: #64748b;
-        font-size: 14px;
+        font-size: 12px;
         pointer-events: none;
     }
 
-.validation-message {
-    color: #b91c1c;
-    font-size: 13px;
+.description-section {
+    margin-top: 13px;
 }
 
-.submit-error {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 14px;
+    .description-section .card-header {
+        margin-bottom: 8px;
+    }
+
+.description-input,
+.edit-car-page ::deep .description-input {
+    height: 58px;
+    min-height: 58px;
+    resize: vertical;
 }
+
+.car-image-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 215px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5e7eb;
+}
+
+.car-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+.image-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 11px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+    .image-upload label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .image-input,
+    .image-upload ::deep .image-input {
+        width: 100%;
+        max-width: 100%;
+        color: #475569;
+        font-size: 12px;
+    }
+
+        .image-input::file-selector-button,
+        .image-upload ::deep .image-input::file-selector-button {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 10px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+            .image-input::file-selector-button:hover,
+            .image-upload ::deep .image-input::file-selector-button:hover {
+                background: #dbeafe;
+            }
+
+    .image-upload p {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .image-upload .selected-file {
+        color: #166534;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
 
 .form-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-bottom: 30px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 11px;
+    padding: 10px 13px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
 }
 
 .primary-button,
 .secondary-button {
-    min-height: 42px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 14px;
+    min-height: 37px;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .primary-button {
-    border: 1px solid #0f172a;
-    background: #0f172a;
+    background: #2563eb;
+    border: 1px solid #2563eb;
     color: #ffffff;
 }
 
-.secondary-button {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-}
-
-.primary-button:hover:not(:disabled) {
-    opacity: 0.9;
-}
-
-.secondary-button:hover:not(:disabled) {
-    background: #f8fafc;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-@media (max-width: 650px) {
-    .edit-car-page {
-        padding: 20px 14px;
+    .primary-button:hover:not(:disabled) {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
     }
 
-    .form-grid {
+.secondary-button {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}
+
+    .secondary-button:hover:not(:disabled) {
+        background: #f8fafc;
+    }
+
+    .primary-button:disabled,
+    .secondary-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+.submit-error {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.edit-car-page ::deep .validation-message {
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.edit-car-page ::deep .invalid {
+    border-color: #dc2626;
+}
+
+.state-card {
+    margin-bottom: 12px;
+}
+
+    .state-card h2 {
+        margin: 0 0 7px;
+        color: #0f172a;
+        font-size: 19px;
+    }
+
+    .state-card p {
+        margin: 0 0 10px;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+.back-button:focus-visible,
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1350px) {
+    .edit-layout > .form-card > .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .edit-layout {
         grid-template-columns: 1fr;
+    }
+
+    .form-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+    }
+
+    .edit-layout > .form-card > .form-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .edit-layout > .form-card > .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-sidebar {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .edit-car-page {
+        padding: 8px 10px 18px;
+    }
+
+    .page-header {
+        position: static;
+        top: auto;
+        margin-bottom: 10px;
+    }
+
+        .page-header h1 {
+            font-size: 24px;
+        }
+
+    .edit-layout {
+        gap: 12px;
+    }
+
+        .edit-layout > .form-card > .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+    .form-card,
+    .state-card {
+        padding: 12px;
+    }
+
+    .car-image-box {
+        height: 200px;
     }
 
     .form-actions {

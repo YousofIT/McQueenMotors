@@ -1,4 +1,6 @@
+
 using System.ComponentModel.DataAnnotations;
+
 namespace McQueenMotors.Client.Models;
 
 public class CreateEmployeeModel
@@ -8,6 +10,13 @@ public class CreateEmployeeModel
         100,
         ErrorMessage = "Navnet må højst være 100 tegn.")]
     public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Brugernavn skal udfyldes.")]
+    [StringLength(
+        50,
+        MinimumLength = 3,
+        ErrorMessage = "Brugernavnet skal være mellem 3 og 50 tegn.")]
+    public string UserName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "E-mail skal udfyldes.")]
     [EmailAddress(ErrorMessage = "Indtast en gyldig e-mail.")]

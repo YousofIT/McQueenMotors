@@ -1,0 +1,358 @@
+﻿
+@using McQueenMotors.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AiChatService ChatService
+
+<AuthorizeView Roles="Admin">
+    <Authorized>
+
+        @if (!isOpen)
+        {
+            <!-- Knap til at åbne chatten -->
+            <button type="button"
+                    class="ai-chat-launcher"
+                    @onclick="OpenChat"
+                    aria-label="Åbn McQueen AI">
+
+                <svg width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+                             8.5 8.5 0 0 1-7.6 4.7
+                             8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+                             a8.4 8.4 0 0 1-.9-3.8
+                             8.5 8.5 0 0 1 17 0Z" />
+                </svg>
+
+                <span>McQueen AI</span>
+            </button>
+        }
+        else
+        {
+            <section class="ai-chat-panel"
+                     role="dialog"
+                     aria-label="McQueen AI"
+                     aria-modal="false">
+
+                <!-- Chatoverskrift -->
+                <header class="ai-chat-header">
+
+                    <div class="ai-chat-logo"
+                         style="font-weight:700; font-size:15px;">
+                        AI
+                    </div>
+
+                    <div class="ai-chat-title">
+                        <strong>McQueen AI</strong>
+                        <small>Din assistent til bilforretningen</small>
+                    </div>
+
+                    <!-- Ny samtale -->
+                    <button type="button"
+                            class="ai-chat-icon-button"
+                            title="Start ny samtale"
+                            aria-label="Start ny samtale"
+                            disabled="@isSending"
+                            @onclick="ClearChat">
+
+                        <svg width="18" height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7" />
+                            <path d="M3 3v6h6" />
+                        </svg>
+
+                    </button>
+
+                    <!-- Tydelig luk-knap -->
+                    <button type="button"
+                            class="ai-chat-icon-button"
+                            style="width:64px; gap:5px; font-size:12px; font-weight:600;"
+                            title="Luk chatten"
+                            aria-label="Luk chatten"
+                            @onclick="CloseChat">
+
+                        <span>Luk</span>
+
+                        <svg width="17" height="17"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="M6 6 18 18" />
+                        </svg>
+
+                    </button>
+
+                </header>
+
+                <!-- Chatbeskeder -->
+                <div class="ai-chat-messages"
+                     role="log"
+                     aria-label="Samtale med McQueen AI"
+                     aria-live="polite"
+                     aria-relevant="additions"
+                     aria-busy="@isSending">
+
+                    @if (messages.Count == 0)
+                    {
+                        <div class="ai-chat-welcome">
+
+                            <div class="ai-chat-welcome-icon"
+                                 style="font-size:27px;">
+                                ✦
+                            </div>
+
+                            <h3>Hej! Hvordan kan jeg hjælpe?</h3>
+
+                            <p>
+                                Jeg kan hjælpe med spørgsmål om
+                                biler, salg, medarbejdere og
+                                økonomi i McQueenMotors.
+                            </p>
+
+                            <div class="ai-chat-suggestions">
+
+                                @foreach (var suggestion in suggestions)
+                                {
+                                    <button type="button"
+                                            class="ai-chat-suggestion"
+                                            disabled="@isSending"
+                                            @onclick="() => AskSuggestionAsync(suggestion)">
+
+                                        @suggestion
+                                    </button>
+                                }
+
+                            </div>
+                        </div>
+                    }
+
+                    @foreach (var message in messages)
+                    {
+                        <div class="@(message.Role == "user"
+                            ? "ai-chat-message ai-chat-user"
+                            : "ai-chat-message ai-chat-assistant")">
+
+                            <span class="ai-chat-message-label">
+                                @(message.Role == "user" ? "Dig" : "McQueen AI")
+                            </span>
+
+                            <div class="ai-chat-bubble">
+                                @message.Text
+                            </div>
+
+                        </div>
+                    }
+
+                    @if (isSending)
+                    {
+                        <div class="ai-chat-loading" role="status">
+                            <span class="ai-chat-spinner"></span>
+                            McQueen AI undersøger dit spørgsmål...
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="ai-chat-error" role="alert">
+                            @errorMessage
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Skrivefelt -->
+                <form class="ai-chat-form"
+                      @onsubmit="SendMessageAsync"
+                      @onsubmit:preventDefault="true">
+
+                    <input type="text"
+                           class="ai-chat-input"
+                           @bind="question"
+                           @bind:event="oninput"
+                           @ref="questionInput"
+                           placeholder="Stil et spørgsmål..."
+                           aria-label="Skriv dit spørgsmål"
+                           autocomplete="off"
+                           maxlength="1000"
+                           disabled="@isSending" />
+
+                    <button type="submit"
+                            class="ai-chat-send"
+                            aria-label="Send besked"
+                            title="Send besked"
+                            disabled="@(isSending || string.IsNullOrWhiteSpace(question))">
+
+                        <svg width="19" height="19"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="m22 2-7 20-4-9-9-4 20-7Z" />
+                            <path d="M22 2 11 13" />
+                        </svg>
+
+                    </button>
+
+                </form>
+
+                <div class="ai-chat-footer">
+                    AI kan lave fejl. Kontrollér vigtige oplysninger.
+                </div>
+
+            </section>
+        }
+
+    </Authorized>
+</AuthorizeView>
+
+@code {
+
+    private bool isOpen;
+    private bool isSending;
+
+    private string question = string.Empty;
+    private string? errorMessage;
+
+    private readonly List<AiChatTurn> messages = new();
+
+    private readonly string[] suggestions =
+    {
+        "Hvor mange biler solgte vi sidste uge?",
+        "Hvem har solgt flest biler denne måned?",
+        "Hvor mange biler har vi på lager?",
+        "Hvad er vores fortjeneste denne måned?"
+    };
+
+    private ElementReference questionInput;
+    private bool focusInput;
+
+    private void OpenChat()
+    {
+        isOpen = true;
+        focusInput = true;
+    }
+
+    private void CloseChat()
+    {
+        // Vinduet forsvinder, og den lille knap vises igen.
+        isOpen = false;
+    }
+
+    private void ClearChat()
+    {
+        if (isSending)
+            return;
+
+        messages.Clear();
+        question = string.Empty;
+        errorMessage = null;
+        focusInput = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusInput && isOpen)
+        {
+            focusInput = false;
+            await questionInput.FocusAsync();
+        }
+    }
+
+    private async Task AskSuggestionAsync(string suggestion)
+    {
+        question = suggestion;
+        await SendMessageAsync();
+    }
+
+    private async Task SendMessageAsync()
+    {
+        if (isSending || string.IsNullOrWhiteSpace(question))
+            return;
+
+        var currentQuestion = question.Trim();
+
+        if (currentQuestion.Length > 1000)
+        {
+            errorMessage = "Spørgsmålet må højst fylde 1000 tegn.";
+            return;
+        }
+
+        // Gem historikken, inden det nye spørgsmål tilføjes.
+        var history = messages.TakeLast(10).ToList();
+
+        var userMessage = new AiChatTurn
+        {
+            Role = "user",
+            Text = currentQuestion
+        };
+
+        messages.Add(userMessage);
+
+        question = string.Empty;
+        errorMessage = null;
+        isSending = true;
+
+        try
+        {
+            using var timeout = new CancellationTokenSource(
+                TimeSpan.FromSeconds(60));
+
+            var answer = await ChatService.AskAsync(
+                currentQuestion,
+                history,
+                timeout.Token);
+
+            messages.Add(new AiChatTurn
+            {
+                Role = "assistant",
+                Text = answer
+            });
+
+            if (messages.Count > 40)
+            {
+                messages.RemoveRange(0, messages.Count - 40);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex switch
+            {
+                InvalidOperationException => ex.Message,
+
+                OperationCanceledException =>
+                    "AI'en brugte for lang tid. Prøv igen.",
+
+                HttpRequestException =>
+                    "Der kunne ikke oprettes forbindelse til serveren.",
+
+                _ => "Der opstod en fejl. Prøv igen."
+            };
+
+            messages.Remove(userMessage);
+            question = currentQuestion;
+        }
+        finally
+        {
+            isSending = false;
+        }
+    }
+}

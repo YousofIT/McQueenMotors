@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 using McQueenMotors.Application.DTOs;
 using McQueenMotors.Application.Interfaces;
 using McQueenMotors.Domain.Entities;
@@ -15,13 +10,16 @@ public class SaleService : ISaleService
 {
     private readonly ISaleRepository _saleRepository;
     private readonly ICarRepository _carRepository;
+    private readonly IIdentityService _identityService;
 
     public SaleService(
         ISaleRepository saleRepository,
-        ICarRepository carRepository)
+        ICarRepository carRepository,
+        IIdentityService identityService)
     {
         _saleRepository = saleRepository;
         _carRepository = carRepository;
+        _identityService = identityService;
     }
 
     public async Task<IEnumerable<SaleDto>> GetAllAsync()
@@ -35,58 +33,53 @@ public class SaleService : ISaleService
     {
         var sale = await _saleRepository.GetByIdAsync(id);
 
-        if (sale == null)
-        {
-            return null;
-        }
-
-        return MapToDto(sale);
+        return sale is null ? null : MapToDto(sale);
     }
 
     public async Task<SaleDto?> GetByCarIdAsync(int carId)
     {
         var sale = await _saleRepository.GetByCarIdAsync(carId);
 
-        if (sale == null)
-        {
-            return null;
-        }
-
-        return MapToDto(sale);
+        return sale is null ? null : MapToDto(sale);
     }
 
     public async Task<SaleDto?> CreateAsync(SaleDto saleDto)
     {
+        if (string.IsNullOrWhiteSpace(saleDto.EmployeeId) ||
+            !await _identityService.IsActiveEmployeeAsync(saleDto.EmployeeId))
+        {
+            return null;
+        }
+
         var car = await _carRepository.GetByIdAsync(saleDto.CarId);
 
-        if (car == null)
+        if (car is null)
         {
             return null;
         }
 
         var existingSale = await _saleRepository.GetByCarIdAsync(saleDto.CarId);
 
-        if (existingSale != null || car.Status == CarStatus.Sold)
+        if (existingSale is not null || car.Status == CarStatus.Sold)
         {
             return null;
         }
 
         var totalExpenses = car.Expenses.Sum(expense => expense.Amount);
         var totalCost = car.PurchasePrice + totalExpenses;
-        var profit = saleDto.SalePrice - totalCost;
 
         var sale = new Sale
         {
             CarId = saleDto.CarId,
+            EmployeeId = saleDto.EmployeeId,
             SalePrice = saleDto.SalePrice,
             SaleDate = saleDto.SaleDate,
-            Profit = profit
+            Profit = saleDto.SalePrice - totalCost
         };
 
-        await _saleRepository.AddAsync(sale);
-
         car.Status = CarStatus.Sold;
-        await _carRepository.UpdateAsync(car);
+
+        await _saleRepository.AddAsync(sale);
 
         return MapToDto(sale);
     }
@@ -95,14 +88,14 @@ public class SaleService : ISaleService
     {
         var sale = await _saleRepository.GetByIdAsync(id);
 
-        if (sale == null)
+        if (sale is null)
         {
             return false;
         }
 
         var car = await _carRepository.GetByIdAsync(sale.CarId);
 
-        if (car == null)
+        if (car is null)
         {
             return false;
         }
@@ -123,20 +116,19 @@ public class SaleService : ISaleService
     {
         var sale = await _saleRepository.GetByIdAsync(id);
 
-        if (sale == null)
+        if (sale is null)
         {
             return false;
         }
 
         var car = await _carRepository.GetByIdAsync(sale.CarId);
 
-        await _saleRepository.DeleteAsync(sale);
-
-        if (car != null)
+        if (car is not null)
         {
             car.Status = CarStatus.InStock;
-            await _carRepository.UpdateAsync(car);
         }
+
+        await _saleRepository.DeleteAsync(sale);
 
         return true;
     }
@@ -147,6 +139,7 @@ public class SaleService : ISaleService
         {
             Id = sale.Id,
             CarId = sale.CarId,
+            EmployeeId = sale.EmployeeId,
             SalePrice = sale.SalePrice,
             SaleDate = sale.SaleDate,
             Profit = sale.Profit

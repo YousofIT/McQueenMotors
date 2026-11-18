@@ -1,4 +1,5 @@
-﻿using McQueenMotors.Application.DTOs;
+﻿
+using McQueenMotors.Application.DTOs;
 using McQueenMotors.Application.Interfaces;
 using McQueenMotors.Domain.Entities;
 using McQueenMotors.Domain.Enums;
@@ -53,13 +54,9 @@ public class CarService : ICarService
             NumberOfDoors = carDto.NumberOfDoors,
             PurchasePrice = carDto.PurchasePrice,
             ListingPrice = carDto.ListingPrice,
-
-            // En bil må ikke oprettes direkte som solgt.
-            // Sold sættes kun gennem SaleService.
             Status = carDto.Status == CarStatus.Sold
                 ? CarStatus.InStock
                 : carDto.Status,
-
             Description = carDto.Description,
             ImagePath = carDto.ImagePath
         };
@@ -80,7 +77,6 @@ public class CarService : ICarService
             return false;
         }
 
-        // En solgt bil må ikke redigeres.
         if (car.Status == CarStatus.Sold)
         {
             return false;
@@ -99,8 +95,6 @@ public class CarService : ICarService
         car.PurchasePrice = carDto.PurchasePrice;
         car.ListingPrice = carDto.ListingPrice;
 
-        // Sold må heller ikke sættes gennem almindelig redigering.
-        // Det sker kun gennem SaleService.
         if (carDto.Status != CarStatus.Sold)
         {
             car.Status = carDto.Status;
@@ -123,6 +117,11 @@ public class CarService : ICarService
             return false;
         }
 
+        if (car.Status == CarStatus.Sold || car.Sale != null)
+        {
+            return false;
+        }
+
         await _carRepository.DeleteAsync(car);
 
         return true;
@@ -140,7 +139,6 @@ public class CarService : ICarService
             return null;
         }
 
-        // En solgt bil må ikke ændres efter salget.
         if (car.Status == CarStatus.Sold)
         {
             return null;

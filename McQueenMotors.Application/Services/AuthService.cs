@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 using McQueenMotors.Application.DTOs;
 using McQueenMotors.Application.Interfaces;
 
@@ -37,7 +32,9 @@ public class AuthService : IAuthService
             user.Id,
             user.Name,
             user.Email,
-            user.Role);
+            user.Role,
+            user.SecurityStamp,
+            user.MustChangePassword);
 
         return new LoginResponseDto
         {
@@ -53,5 +50,33 @@ public class AuthService : IAuthService
     {
         return await _identityService.CreateEmployeeAsync(
             createEmployeeDto);
+    }
+
+    public async Task<List<EmployeeDto>> GetEmployeesAsync()
+    {
+        return await _identityService.GetEmployeesAsync();
+    }
+
+    public async Task<List<EmployeeDto>> GetActiveEmployeesAsync()
+    {
+        return await _identityService.GetActiveEmployeesAsync();
+    }
+
+    public async Task<EmployeeDto?> GetEmployeeByIdAsync(
+        string employeeId)
+    {
+        var employees = await _identityService.GetEmployeesAsync();
+
+        return employees.FirstOrDefault(
+            employee => employee.Id == employeeId);
+    }
+
+    public async Task<bool> SetEmployeeActiveStatusAsync(
+        string employeeId,
+        bool isActive)
+    {
+        return await _identityService.SetEmployeeActiveStatusAsync(
+            employeeId,
+            isActive);
     }
 }

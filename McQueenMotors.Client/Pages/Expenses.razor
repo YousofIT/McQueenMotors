@@ -1,20 +1,129 @@
 ﻿@page "/expenses"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+@using System.Globalization
+
 @inject ExpenseService ExpenseService
 @inject CarService CarService
 @inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
 
 <PageTitle>Omkostninger - McQueen Motors</PageTitle>
 
 <div class="expenses-page">
 
     <div class="expenses-header">
-        <div>
+
+        <div class="header-text">
             <h1>Omkostninger</h1>
-            <p>Overblik over registrerede omkostninger på biler.</p>
+            <p>Overblik over indkøb og omkostninger for alle biler.</p>
         </div>
+
+        <div class="calendar-wrapper">
+
+            <button type="button"
+                    class="calendar-button"
+                    aria-expanded="@calendarOpen"
+                    @onclick="ToggleCalendar">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M7 3v4M17 3v4M3 10h18" />
+                </svg>
+
+                <span>@GetPeriodText()</span>
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+
+            </button>
+
+            @if (calendarOpen)
+            {
+                <div class="calendar-panel">
+
+                    <div class="calendar-panel-header">
+
+                        <strong>Vælg periode</strong>
+
+                        <button type="button"
+                                class="close-calendar"
+                                aria-label="Luk kalender"
+                                @onclick="CloseCalendar">
+                            ×
+                        </button>
+
+                    </div>
+
+                    <div class="calendar-fields">
+
+                        <div class="calendar-field">
+
+                            <label for="expense-from">Fra dato</label>
+
+                            <input id="expense-from"
+                                   type="date"
+                                   @bind="draftFromDate"
+                                   @bind:format="yyyy-MM-dd" />
+
+                        </div>
+
+                        <div class="calendar-field">
+
+                            <label for="expense-to">Til dato</label>
+
+                            <input id="expense-to"
+                                   type="date"
+                                   @bind="draftToDate"
+                                   @bind:format="yyyy-MM-dd" />
+
+                        </div>
+
+                    </div>
+
+                    @if (InvalidDateRange)
+                    {
+                        <p class="calendar-error">
+                            Fra-dato må ikke være efter til-dato.
+                        </p>
+                    }
+
+                    <div class="calendar-actions">
+
+                        <button type="button"
+                                class="all-dates-button"
+                                @onclick="ShowAllDates">
+                            Alle datoer
+                        </button>
+
+                        <button type="button"
+                                class="apply-date-button"
+                                disabled="@InvalidDateRange"
+                                @onclick="ApplyDates">
+                            Anvend
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
     </div>
 
     @if (isLoading)
@@ -25,35 +134,130 @@
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger">
+        <div class="expenses-card error-message">
             @errorMessage
         </div>
     }
     else
     {
+        var filteredExpenses = GetFilteredExpenses();
+
+        var totalPages = Math.Max(
+            1,
+            (filteredExpenses.Count + PageSize - 1) / PageSize);
+
+        var activePage = Math.Min(currentPage, totalPages);
+
+        var visibleExpenses = filteredExpenses
+            .Skip((activePage - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+
+        var firstItem = filteredExpenses.Count == 0
+            ? 0
+            : (activePage - 1) * PageSize + 1;
+
+        var lastItem = firstItem + visibleExpenses.Count - 1;
+
         <div class="summary-grid">
 
             <div class="expenses-card summary-card">
-                <span>Antal omkostninger</span>
-                <strong>@expenses.Count</strong>
+
+                <div class="summary-icon purchases-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 14l1.2-3.6A2 2 0 0 1 6.1 9h11.8a2 2 0 0 1 1.9 1.4L21 14" />
+                        <path d="M5 14h14a1 1 0 0 1 1 1v3H4v-3a1 1 0 0 1 1-1Z" />
+                        <path d="M7 18v1" />
+                        <path d="M17 18v1" />
+                        <circle cx="7.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                        <circle cx="16.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                        <path d="M7 9l1.5-3h7L17 9" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Samlede indkøbspriser</span>
+
+                    <strong>
+                        @FormatCurrency(totalPurchases)
+                    </strong>
+
+                    <small>Alle biler, også solgte</small>
+
+                </div>
+
             </div>
 
             <div class="expenses-card summary-card">
-                <span>Samlede omkostninger</span>
-                <strong>
-                    @FormatCurrency(
-                        expenses.Sum(x => x.Expense.Amount))
-                </strong>
+
+                <div class="summary-icon expenses-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M14 7a5 5 0 0 0-6 6l-5 5a2 2 0 0 0 3 3l5-5a5 5 0 0 0 6-6l-3 3-3-3 3-3Z" />
+                        <path d="M15 4l5 5" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Øvrige omkostninger</span>
+
+                    <strong class="expense-value">
+                        @FormatCurrency(totalExpenses)
+                    </strong>
+
+                    <small>Alle registrerede udgifter</small>
+
+                </div>
+
             </div>
 
             <div class="expenses-card summary-card">
-                <span>Biler med omkostninger</span>
-                <strong>
-                    @(expenses
-                        .Select(x => x.Car.Id)
-                        .Distinct()
-                        .Count())
-                </strong>
+
+                <div class="summary-icon total-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="M3 10h18" />
+                        <path d="M7 15h3" />
+                    </svg>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <span>Samlet kostpris</span>
+
+                    <strong class="total-value">
+                        @FormatCurrency(totalPurchases + totalExpenses)
+                    </strong>
+
+                    <small>Indkøb + øvrige omkostninger</small>
+
+                </div>
+
             </div>
 
         </div>
@@ -61,10 +265,97 @@
         <section class="expenses-card table-card">
 
             <div class="card-heading">
+
                 <div>
-                    <h2>Registrerede omkostninger</h2>
-                    <p>Alle omkostninger registreret på biler.</p>
+                    <h2>Omkostningsoversigt</h2>
+                    <p>Alle registrerede omkostninger på biler.</p>
                 </div>
+
+                @if (fromDate.HasValue || toDate.HasValue)
+                {
+                    <div class="period-total">
+
+                        <span>Omkostninger i perioden</span>
+
+                        <strong>
+                            @FormatCurrency(GetPeriodTotal())
+                        </strong>
+
+                    </div>
+                }
+
+            </div>
+
+            <div class="expense-filters">
+
+                <div class="filter-field search-field">
+
+                    <label for="expense-search">Søg</label>
+
+                    <div class="search-wrapper">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M20 20l-4-4" />
+                        </svg>
+
+                        <input id="expense-search"
+                               class="filter-control"
+                               type="search"
+                               placeholder="Søg på bil, nummerplade, type..."
+                               @bind="searchText"
+                               @bind:event="oninput"
+                               @bind:after="ResetPage" />
+
+                    </div>
+
+                </div>
+
+                <div class="filter-field">
+
+                    <label for="sort-order">Sorter efter</label>
+
+                    <select id="sort-order"
+                            class="filter-control"
+                            @bind="sortOrder"
+                            @bind:after="ResetPage">
+
+                        <option value="newest">Seneste først</option>
+                        <option value="oldest">Ældste først</option>
+                        <option value="highest">Højeste beløb</option>
+                        <option value="lowest">Laveste beløb</option>
+
+                    </select>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="button"
+                            class="reset-button"
+                            @onclick="ResetFilters">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+                            <path d="M3 4v7h7" />
+                            <path d="M3.5 11A9 9 0 1 1 5.5 17" />
+                        </svg>
+
+                        Nulstil
+
+                    </button>
+
+                </div>
+
             </div>
 
             @if (expenses.Count == 0)
@@ -73,30 +364,60 @@
                     Der er endnu ingen registrerede omkostninger.
                 </div>
             }
+            else if (filteredExpenses.Count == 0)
+            {
+                <div class="empty-state">
+                    Ingen omkostninger matcher din søgning eller periode.
+                </div>
+            }
             else
             {
                 <div class="table-responsive">
+
                     <table class="expenses-table">
+
                         <thead>
                             <tr>
                                 <th>Bil</th>
                                 <th>Nummerplade</th>
-                                <th>Type</th>
-                                <th>Leverandør</th>
                                 <th>Dato</th>
-                                <th>Beløb</th>
-                                <th></th>
+                                <th>Omkostningstype</th>
+                                <th>Beskrivelse</th>
+                                <th>Leverandør</th>
+                                <th class="amount-column">Beløb</th>
+                                <th class="action-column">Handling</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @foreach (var item in expenses)
+
+                            @foreach (var item in visibleExpenses)
                             {
                                 <tr>
+
                                     <td>
-                                        <strong>
-                                            @item.Car.Brand @item.Car.Model
-                                        </strong>
+
+                                        <div class="car-info">
+
+                                            @if (string.IsNullOrWhiteSpace(item.Car.ImagePath))
+                                            {
+                                                <div class="car-placeholder">
+                                                    Intet billede
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <img class="car-image"
+                                                     src="@GetImageUrl(item.Car.ImagePath)"
+                                                     alt="@($"{item.Car.Brand} {item.Car.Model}")" />
+                                            }
+
+                                            <strong>
+                                                @item.Car.Brand @item.Car.Model
+                                            </strong>
+
+                                        </div>
+
                                     </td>
 
                                     <td>
@@ -104,39 +425,108 @@
                                     </td>
 
                                     <td>
-                                        @item.Expense.Type
+                                        @item.Expense.Date.ToString(
+                                            "dd. MMM yyyy",
+                                            CultureInfo.GetCultureInfo("da-DK"))
                                     </td>
 
                                     <td>
-                                        @(string.IsNullOrWhiteSpace(
-                                            item.Expense.Supplier)
+                                        @item.Expense.Type
+                                    </td>
+
+                                    <td class="description-column">
+                                        @(string.IsNullOrWhiteSpace(item.Expense.Description)
+                                            ? "-"
+                                            : item.Expense.Description)
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Expense.Supplier)
                                             ? "-"
                                             : item.Expense.Supplier)
                                     </td>
 
-                                    <td>
-                                        @item.Expense.Date.ToString(
-                                            "dd/MM/yyyy")
-                                    </td>
+                                    <td class="amount-column">
 
-                                    <td>
                                         <strong>
-                                            @FormatCurrency(
-                                                item.Expense.Amount)
+                                            @FormatCurrency(item.Expense.Amount)
                                         </strong>
+
                                     </td>
 
                                     <td class="action-column">
-                                        <button class="view-button"
-                                                @onclick="() => ViewCar(
-                                                                                                                                            item.Car.Id)">
-Se bil
-</button>
+
+                                        <button type="button"
+                                                class="view-button"
+                                                title="Se bil"
+                                                aria-label="@($"Se {item.Car.Brand} {item.Car.Model}")"
+                                                @onclick="() => ViewCar(item.Car.Id)">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="2"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round"
+                                                 aria-hidden="true">
+                                                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                                                <circle cx="12" cy="12" r="2.5" />
+                                            </svg>
+
+                                        </button>
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
+
                     </table>
+
+                </div>
+
+                <div class="table-footer">
+
+                    <p>
+                        Viser @($"{firstItem}–{lastItem}") af
+                        @filteredExpenses.Count omkostninger
+                    </p>
+
+                    @if (totalPages > 1)
+                    {
+                        <div class="pagination">
+
+                            <button type="button"
+                                    class="page-button"
+                                    disabled="@(activePage == 1)"
+                                    @onclick="() => SetPage(activePage - 1)">
+                                ‹
+                            </button>
+
+                            @for (var page = Math.Max(1, activePage - 2);
+                                  page <= Math.Min(totalPages, activePage + 2);
+                                  page++)
+                            {
+                                var targetPage = page;
+
+                                <button type="button"
+                                        class="page-button @(targetPage == activePage ? "active" : "")"
+                                        @onclick="() => SetPage(targetPage)">
+                                    @targetPage
+                                </button>
+                            }
+
+                            <button type="button"
+                                    class="page-button"
+                                    disabled="@(activePage == totalPages)"
+                                    @onclick="() => SetPage(activePage + 1)">
+                                ›
+                            </button>
+
+                        </div>
+                    }
+
                 </div>
             }
 
@@ -146,36 +536,54 @@ Se bil
 </div>
 
 @code {
+
     private readonly List<ExpenseListItem> expenses = new();
+
+    private List<ExpenseModel> allExpenses = new();
 
     private bool isLoading = true;
     private string? errorMessage;
+
+    private decimal totalPurchases;
+    private decimal totalExpenses;
+
+    private string searchText = "";
+    private string sortOrder = "newest";
+
+    private const int PageSize = 10;
+    private int currentPage = 1;
+
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    private DateTime? draftFromDate;
+    private DateTime? draftToDate;
+
+    private bool calendarOpen;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            var expenseModels =
-                (await ExpenseService.GetAllAsync())
-                    .OrderByDescending(expense => expense.Date)
-                    .ToList();
+            var cars = (await CarService.GetAllAsync()).ToList();
 
-            var cars =
-                (await CarService.GetAllAsync())
-                    .ToDictionary(car => car.Id);
+            totalPurchases = cars.Sum(car => car.PurchasePrice);
 
-            foreach (var expense in expenseModels)
+            allExpenses = (await ExpenseService.GetAllAsync()).ToList();
+
+            totalExpenses = allExpenses.Sum(x => x.Amount);
+
+            var carsById = cars.ToDictionary(car => car.Id);
+
+            foreach (var expense in allExpenses)
             {
-                if (cars.TryGetValue(
-                    expense.CarId,
-                    out var car))
+                if (carsById.TryGetValue(expense.CarId, out var car))
                 {
-                    expenses.Add(
-                        new ExpenseListItem
-                        {
-                            Expense = expense,
-                            Car = car
-                        });
+                    expenses.Add(new ExpenseListItem
+                    {
+                        Expense = expense,
+                        Car = car
+                    });
                 }
             }
         }
@@ -190,14 +598,182 @@ Se bil
         }
     }
 
+    private void ToggleCalendar()
+    {
+        if (calendarOpen)
+        {
+            calendarOpen = false;
+            return;
+        }
+
+        draftFromDate = fromDate;
+        draftToDate = toDate;
+        calendarOpen = true;
+    }
+
+    private void CloseCalendar()
+    {
+        calendarOpen = false;
+    }
+
+    private bool InvalidDateRange =>
+        draftFromDate.HasValue &&
+        draftToDate.HasValue &&
+        draftFromDate.Value.Date > draftToDate.Value.Date;
+
+    private void ApplyDates()
+    {
+        if (InvalidDateRange)
+        {
+            return;
+        }
+
+        fromDate = draftFromDate;
+        toDate = draftToDate;
+
+        currentPage = 1;
+        calendarOpen = false;
+    }
+
+    private void ShowAllDates()
+    {
+        fromDate = null;
+        toDate = null;
+
+        draftFromDate = null;
+        draftToDate = null;
+
+        currentPage = 1;
+        calendarOpen = false;
+    }
+
+    private string GetPeriodText()
+    {
+        if (!fromDate.HasValue && !toDate.HasValue)
+        {
+            return "Alle datoer";
+        }
+
+        if (!fromDate.HasValue)
+        {
+            return $"Til {toDate.Value:dd.MM.yyyy}";
+        }
+
+        if (!toDate.HasValue)
+        {
+            return $"Fra {fromDate.Value:dd.MM.yyyy}";
+        }
+
+        return $"{fromDate.Value:dd.MM.yyyy} – {toDate.Value:dd.MM.yyyy}";
+    }
+
+    private bool IsInPeriod(DateTime date)
+    {
+        return (!fromDate.HasValue ||
+                date.Date >= fromDate.Value.Date)
+            &&
+               (!toDate.HasValue ||
+                date.Date <= toDate.Value.Date);
+    }
+
+    private decimal GetPeriodTotal()
+    {
+        return allExpenses
+            .Where(x => IsInPeriod(x.Date))
+            .Sum(x => x.Amount);
+    }
+
+    private List<ExpenseListItem> GetFilteredExpenses()
+    {
+        IEnumerable<ExpenseListItem> result = expenses
+            .Where(x => IsInPeriod(x.Expense.Date));
+
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            var search = searchText.Trim();
+
+            result = result.Where(item =>
+                (item.Car.Brand?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true)
+                ||
+                (item.Car.Model?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true)
+                ||
+                (item.Car.RegistrationNumber?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true)
+                ||
+                (item.Expense.Type?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true)
+                ||
+                (item.Expense.Description?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true)
+                ||
+                (item.Expense.Supplier?.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) == true));
+        }
+
+        result = sortOrder switch
+        {
+            "oldest" => result.OrderBy(x => x.Expense.Date),
+
+            "highest" => result.OrderByDescending(
+                x => x.Expense.Amount),
+
+            "lowest" => result.OrderBy(x => x.Expense.Amount),
+
+            _ => result.OrderByDescending(x => x.Expense.Date)
+        };
+
+        return result.ToList();
+    }
+
+    private void ResetPage()
+    {
+        currentPage = 1;
+    }
+
+    private void ResetFilters()
+    {
+        searchText = "";
+        sortOrder = "newest";
+        ShowAllDates();
+    }
+
+    private void SetPage(int page)
+    {
+        currentPage = page;
+    }
+
     private void ViewCar(int carId)
     {
         NavigationManager.NavigateTo($"/cars/{carId}");
     }
 
-    private string FormatCurrency(decimal amount)
+    private string GetImageUrl(string imagePath)
     {
-        return $"{amount:N0} kr.";
+        if (imagePath.StartsWith(
+            "http",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return imagePath;
+        }
+
+        return new Uri(
+            HttpClient.BaseAddress!,
+            imagePath.TrimStart('/')).ToString();
+    }
+
+    private static string FormatCurrency(decimal amount)
+    {
+        return amount.ToString(
+            "N0",
+            CultureInfo.GetCultureInfo("da-DK")) + " kr.";
     }
 
     private class ExpenseListItem

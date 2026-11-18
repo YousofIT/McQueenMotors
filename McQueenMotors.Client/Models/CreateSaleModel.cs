@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace McQueenMotors.Client.Models;
@@ -5,6 +6,9 @@ namespace McQueenMotors.Client.Models;
 public class CreateSaleModel
 {
     public int CarId { get; set; }
+
+    [Required(ErrorMessage = "Vælg en medarbejder.")]
+    public string? EmployeeId { get; set; }
 
     [Range(
         0.01,

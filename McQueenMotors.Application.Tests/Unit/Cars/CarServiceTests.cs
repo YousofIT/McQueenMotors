@@ -6,7 +6,7 @@ using McQueenMotors.Domain.Enums;
 using Moq;
 using Xunit;
 
-namespace McQueenMotors.Application.Tests;
+namespace McQueenMotors.Application.Tests.Unit.Cars;
 
 public class CarServiceTests
 {
@@ -27,14 +27,8 @@ public class CarServiceTests
             Status = CarStatus.InStock,
             Expenses = new List<Expense>
             {
-                new Expense
-                {
-                    Amount = 3000
-                },
-                new Expense
-                {
-                    Amount = 2000
-                }
+                new Expense { Amount = 3000 },
+                new Expense { Amount = 2000 }
             }
         };
 
@@ -359,7 +353,8 @@ public class CarServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_SoldCar_DeletesSuccessfully()
+    // En solgt bil må ikke slettes, da salgshistorikken skal bevares.
+    public async Task DeleteAsync_SoldCar_ReturnsFalse()
     {
         // Arrange
         var carRepositoryMock = new Mock<ICarRepository>();
@@ -386,11 +381,11 @@ public class CarServiceTests
         var result = await carService.DeleteAsync(1);
 
         // Assert
-        Assert.True(result);
+        Assert.False(result);
 
         carRepositoryMock.Verify(
-            repository => repository.DeleteAsync(car),
-            Times.Once);
+            repository => repository.DeleteAsync(It.IsAny<Car>()),
+            Times.Never);
     }
 
     [Fact]
