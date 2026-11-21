@@ -154,7 +154,7 @@
                 (filteredCars.Count + PageSize - 1) / PageSize);
 
             var activePage = Math.Min(currentPage, totalPages);
-
+            //Dette bestemmer, hvilke biler der skal vises på den aktuelle side
             var visibleCars = filteredCars
                 .Skip((activePage - 1) * PageSize)
                 .Take(PageSize)
@@ -380,7 +380,9 @@
     private IEnumerable<CarModel> cars =
         Enumerable.Empty<CarModel>();
 
+    //searchText opbevarer det, brugeren skriver i søgefeltet.
     private string searchText = "";
+
     private string selectedBrand = "";
     private string selectedStatus = "";
 
@@ -388,7 +390,14 @@
     private string? errorMessage;
 
     private const int PageSize = 8;
+    //currentPage opbevarer det aktuelle sidenummer
     private int currentPage = 1;
+
+
+
+
+
+    //Brugeren indtaster søgetekst → searchText opdateres → FilteredCars bruger værdien til at filtrere bilerne.
 
     private IEnumerable<CarModel> FilteredCars
     {

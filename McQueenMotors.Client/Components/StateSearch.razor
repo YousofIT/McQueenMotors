@@ -1,0 +1,21 @@
+﻿
+@*Denne komponent beytter FilterState*@
+@* Denne komponent ændrer vores fælles stat, når brugeren skriver *@
+@* Denne komponent håndterer søgningen i bilerne *@
+@inject McQueenMotors.Client.State.CarFilterState FilterState
+
+<h3>Søg efter bil</h3>
+
+<input type="text"
+       placeholder="Skriv et bilmærke..."
+       value="@FilterState.SearchText"
+       @oninput="UpdateSearch" />
+@* Denne metode gør at søgeteksten opdateres i FilterState, når brugeren skriver i inputfeltet *@
+@code {
+	
+    private void UpdateSearch(ChangeEventArgs e)
+    {
+        FilterState.SetSearchText(
+            e.Value?.ToString() ?? "");
+    }
+}

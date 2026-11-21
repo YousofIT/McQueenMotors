@@ -1,0 +1,29 @@
+﻿
+@* Denne komponent viser den aktuelle søgning *@
+@*Denne kpmponent benytter CarFilterState*@
+@implements IDisposable
+
+@inject McQueenMotors.Client.State.CarFilterState FilterState
+
+<h3>Resultat</h3>
+
+<p>Aktuel søgning: @FilterState.SearchText</p>
+
+@* Denne metode opdaterer visningen, når søgeteksten ændres *@
+@code {
+    protected override void OnInitialized()
+    {
+        FilterState.OnChange += HandleStateChanged;
+    }
+	@* Denne metode håndterer ændringer i FilterState og opdaterer komponenten *@
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+	@* Denne metode fjerner event-handleren, når komponenten fjernes *@
+    public void Dispose()
+    {
+        FilterState.OnChange -= HandleStateChanged;
+    }
+}
+

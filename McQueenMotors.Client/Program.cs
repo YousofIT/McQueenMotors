@@ -1,4 +1,4 @@
-
+using McQueenMotors.Client.State;
 using McQueenMotors.Client;
 using McQueenMotors.Client.Services;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -13,6 +13,9 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
     ?? throw new InvalidOperationException(
         "ApiBaseUrl mangler i konfigurationen.");
+
+// Tilføj CarFilterState som en scoped service, så den kan deles mellem komponenter.
+builder.Services.AddScoped<CarFilterState>();
 
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuthorizationMessageHandler>();
