@@ -7,23 +7,28 @@
 
 <h3>Resultat</h3>
 
-<p>Aktuel søgning: @FilterState.SearchText</p>
 
-@* Denne metode opdaterer visningen, når søgeteksten ændres *@
+@*Denne metode viser den aktuelle søgning *@
+<p>
+    Aktuel søgning:
+    @(string.IsNullOrWhiteSpace(FilterState.SearchText)
+        ? "(ingen søgning)"
+        : FilterState.SearchText)
+</p>
+@*Denne metode håndterer ændringer i FilterState og opdaterer komponenten *@
 @code {
     protected override void OnInitialized()
     {
         FilterState.OnChange += HandleStateChanged;
     }
-	@* Denne metode håndterer ændringer i FilterState og opdaterer komponenten *@
+	@*Denne metode håndterer ændringer i FilterState og opdaterer komponenten *@
     private void HandleStateChanged()
     {
         _ = InvokeAsync(StateHasChanged);
     }
-	@* Denne metode fjerner event-handleren, når komponenten fjernes *@
+	@* denne metode gør at komponenten opdateres, når FilterState ændres *@
     public void Dispose()
     {
         FilterState.OnChange -= HandleStateChanged;
     }
 }
-

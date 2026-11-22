@@ -6,16 +6,28 @@
 
 <h3>Søg efter bil</h3>
 
+@inject McQueenMotors.Client.State.CarFilterState FilterState
+
+
+
 <input type="text"
        placeholder="Skriv et bilmærke..."
        value="@FilterState.SearchText"
        @oninput="UpdateSearch" />
+
+<button type="button" @onclick="ClearSearch">
+    Ryd søgning
+</button>
 @* Denne metode gør at søgeteksten opdateres i FilterState, når brugeren skriver i inputfeltet *@
 @code {
-	
     private void UpdateSearch(ChangeEventArgs e)
     {
         FilterState.SetSearchText(
             e.Value?.ToString() ?? "");
+    }
+	@* Denne metode rydder søgeteksten i FilterState, når brugeren klikker på knappen *@
+    private void ClearSearch()
+    {
+        FilterState.SetSearchText("");
     }
 }
