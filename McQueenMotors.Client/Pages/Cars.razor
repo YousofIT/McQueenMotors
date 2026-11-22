@@ -1,5 +1,7 @@
 ﻿@page "/cars"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@implements IDisposable
+@inject McQueenMotors.Client.State.CarFilterState FilterState
 
 @using McQueenMotors.Client.Enums
 @using McQueenMotors.Client.Models
@@ -59,13 +61,11 @@
                         <circle cx="11" cy="11" r="7" />
                         <path d="m20 20-4-4" />
                     </svg>
-
                     <input id="car-search"
                            type="search"
                            placeholder="Søg på mærke, model eller nummerplade..."
-                           @bind="searchText"
-                           @bind:event="oninput"
-                           @bind:after="ResetPage" />
+                           value="@FilterState.SearchText"
+                           @oninput="UpdateSearch" />
 
                 </div>
 
@@ -380,8 +380,7 @@
     private IEnumerable<CarModel> cars =
         Enumerable.Empty<CarModel>();
 
-    //searchText opbevarer det, brugeren skriver i søgefeltet.
-    private string searchText = "";
+   
 
     private string selectedBrand = "";
     private string selectedStatus = "";
@@ -404,10 +403,9 @@
         get
         {
             var result = cars;
-
-            if (!string.IsNullOrWhiteSpace(searchText))
+            if (!string.IsNullOrWhiteSpace(FilterState.SearchText))
             {
-                var search = searchText.Trim();
+                var search = FilterState.SearchText.Trim();
 
                 result = result.Where(car =>
                     car.Brand.Contains(
@@ -475,15 +473,43 @@
     {
         currentPage = 1;
     }
+    //Når komponenten initialiseres, tilmelder den sig State Containerens OnChange-event.
+	// Denne komponent holder styr på ændringer i FilterState og opdaterer komponenten, når der sker ændringer i søgeteksten.
+    protected override void OnInitialized()
+    {
+        FilterState.OnChange += OnFilterStateChanged;
+    }
+	// Denne metode opdaterer søgeteksten i FilterState, når brugeren indtaster tekst i søgefeltet.
+    // Når brugeren skriver, sendes den nye søgetekst til State Container.
+    private void UpdateSearch(ChangeEventArgs e)
+    {
+        FilterState.SetSearchText(
+            e.Value?.ToString() ?? "");
+    }
+	// Denne metode håndterer ændringer i FilterState og opdaterer komponenten, når søgeteksten ændres.
+    // Når state ændres, nulstilles sidenummeret, og komponenten får besked om at opdatere visningen.
+    private void OnFilterStateChanged()
+    {
+        currentPage = 1;
 
+        _ = InvokeAsync(StateHasChanged);
+    }
+	// Denne metode afmelder komponenten fra State Containerens OnChange-event, når komponenten destrueres.
+    // Når komponenten fjernes, afmeldes eventen.
+    public void Dispose()
+    {
+        FilterState.OnChange -= OnFilterStateChanged;
+    }
+	// Denne metode nulstiller alle filtre og søgeteksten i FilterState, samt nulstiller sidenummeret.
     private void ResetFilters()
     {
-        searchText = "";
+        FilterState.SetSearchText("");
+
         selectedBrand = "";
         selectedStatus = "";
         currentPage = 1;
     }
-
+	// Denne metode sætter det aktuelle sidenummer, når brugeren navigerer mellem siderne.
     private void SetPage(int page)
     {
         currentPage = page;
