@@ -1,0 +1,64 @@
+﻿@* Gør det muligt at rydde op i eventabonnementer, når komponenten fjernes *@
+@implements IDisposable
+
+@* Giver adgang til den fælles State Container gennem Dependency Injection *@
+@inject McQueenMotors.Client.State.CarFilterState FilterState
+
+<div class="search-field">
+
+    <label for="car-search">Søg</label>
+
+    <div class="search-input-wrapper">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+
+        </svg>
+
+        <input id="car-search"
+               type="search"
+               placeholder="Søg på mærke, model eller nummerplade..."
+               value="@FilterState.SearchText"
+               @oninput="UpdateSearch" />
+
+    </div>
+
+</div>
+
+@code {
+
+    // Når komponenten initialiseres, tilmelder den sig
+    // State Containerens OnChange-event.
+    protected override void OnInitialized()
+    {
+        FilterState.OnChange += OnFilterStateChanged;
+    }
+
+    // Opdaterer søgeteksten i FilterState ved indtastning.
+    private void UpdateSearch(ChangeEventArgs e)
+    {
+        FilterState.SetSearchText(
+            e.Value?.ToString() ?? "");
+    }
+
+    // Sørger for, at inputfeltet også bliver opdateret,
+    // når søgeteksten nulstilles fra Cars.razor.
+    private void OnFilterStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // Fjerner abonnementet, når komponenten fjernes.
+    public void Dispose()
+    {
+        FilterState.OnChange -= OnFilterStateChanged;
+    }
+}

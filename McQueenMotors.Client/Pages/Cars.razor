@@ -1,11 +1,14 @@
 ﻿@page "/cars"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
-@implements IDisposable
-@inject McQueenMotors.Client.State.CarFilterState FilterState
 
 @using McQueenMotors.Client.Enums
 @using McQueenMotors.Client.Models
 @using McQueenMotors.Client.Services
+@using McQueenMotors.Client.Components
+
+@implements IDisposable
+
+@inject McQueenMotors.Client.State.CarFilterState FilterState
 
 @inject CarService CarService
 @inject NavigationManager NavigationManager
@@ -46,30 +49,7 @@
 
         <div class="filters">
 
-            <div class="search-field">
-
-                <label for="car-search">Søg</label>
-
-                <div class="search-input-wrapper">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         aria-hidden="true">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-4-4" />
-                    </svg>
-                    <input id="car-search"
-                           type="search"
-                           placeholder="Søg på mærke, model eller nummerplade..."
-                           value="@FilterState.SearchText"
-                           @oninput="UpdateSearch" />
-
-                </div>
-
-            </div>
+            <CarSearch />
 
             <div class="filter-field">
 
@@ -154,7 +134,7 @@
                 (filteredCars.Count + PageSize - 1) / PageSize);
 
             var activePage = Math.Min(currentPage, totalPages);
-            //Dette bestemmer, hvilke biler der skal vises på den aktuelle side
+
             var visibleCars = filteredCars
                 .Skip((activePage - 1) * PageSize)
                 .Take(PageSize)
@@ -380,8 +360,6 @@
     private IEnumerable<CarModel> cars =
         Enumerable.Empty<CarModel>();
 
-   
-
     private string selectedBrand = "";
     private string selectedStatus = "";
 
@@ -389,20 +367,14 @@
     private string? errorMessage;
 
     private const int PageSize = 8;
-    //currentPage opbevarer det aktuelle sidenummer
     private int currentPage = 1;
-
-
-
-
-
-    //Brugeren indtaster søgetekst → searchText opdateres → FilteredCars bruger værdien til at filtrere bilerne.
 
     private IEnumerable<CarModel> FilteredCars
     {
         get
         {
             var result = cars;
+
             if (!string.IsNullOrWhiteSpace(FilterState.SearchText))
             {
                 var search = FilterState.SearchText.Trim();
@@ -443,6 +415,22 @@
         }
     }
 
+    protected override void OnInitialized()
+    {
+        FilterState.OnChange += OnFilterStateChanged;
+    }
+
+    private void OnFilterStateChanged()
+    {
+        currentPage = 1;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        FilterState.OnChange -= OnFilterStateChanged;
+    }
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -473,43 +461,15 @@
     {
         currentPage = 1;
     }
-    //Når komponenten initialiseres, tilmelder den sig State Containerens OnChange-event.
-	// Denne komponent holder styr på ændringer i FilterState og opdaterer komponenten, når der sker ændringer i søgeteksten.
-    protected override void OnInitialized()
-    {
-        FilterState.OnChange += OnFilterStateChanged;
-    }
-	// Denne metode opdaterer søgeteksten i FilterState, når brugeren indtaster tekst i søgefeltet.
-    // Når brugeren skriver, sendes den nye søgetekst til State Container.
-    private void UpdateSearch(ChangeEventArgs e)
-    {
-        FilterState.SetSearchText(
-            e.Value?.ToString() ?? "");
-    }
-	// Denne metode håndterer ændringer i FilterState og opdaterer komponenten, når søgeteksten ændres.
-    // Når state ændres, nulstilles sidenummeret, og komponenten får besked om at opdatere visningen.
-    private void OnFilterStateChanged()
-    {
-        currentPage = 1;
 
-        _ = InvokeAsync(StateHasChanged);
-    }
-	// Denne metode afmelder komponenten fra State Containerens OnChange-event, når komponenten destrueres.
-    // Når komponenten fjernes, afmeldes eventen.
-    public void Dispose()
-    {
-        FilterState.OnChange -= OnFilterStateChanged;
-    }
-	// Denne metode nulstiller alle filtre og søgeteksten i FilterState, samt nulstiller sidenummeret.
     private void ResetFilters()
     {
         FilterState.SetSearchText("");
-
         selectedBrand = "";
         selectedStatus = "";
         currentPage = 1;
     }
-	// Denne metode sætter det aktuelle sidenummer, når brugeren navigerer mellem siderne.
+
     private void SetPage(int page)
     {
         currentPage = page;
